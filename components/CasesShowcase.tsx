@@ -14,9 +14,17 @@ type FilterValue = "all" | ProjectCategory;
 const FILTERS: { id: FilterValue; label: string }[] = [
   { id: "all", label: "ALL" },
   { id: "automation", label: "AUTOMATION" },
-  { id: "vr", label: "UNITY VR" },
+  { id: "vr", label: "VR & WEBAR" },
   { id: "web", label: "WEB" },
 ];
+
+const getProject = (id: string): ProjectItem =>
+  PROJECTS.find((p) => p.id === id) ?? PROJECTS[0];
+
+const matchesFilter = (project: ProjectItem, filter: FilterValue): boolean =>
+  filter === "all" ||
+  project.category === filter ||
+  project.secondaryCategory === filter;
 
 interface MarqueeSlide {
   key: string;
@@ -28,86 +36,112 @@ interface MarqueeSlide {
 
 const MARQUEE_BASE: MarqueeSlide[] = [
   {
+    key: "ar1",
+    project: getProject("run-with-us-webar"),
+    img: "/projects/webar/webar-preview.jpg",
+    sceneIdx: 0,
+    label: "Run With Us 2026 — 3D WebAR Filter Overlay",
+  },
+  {
     key: "clp",
-    project: PROJECTS[0],
+    project: getProject("clp-logistics"),
     img: "/projects/decathlon-logo.svg",
     sceneIdx: 0,
     label: "CLP Shipment Flow — Decathlon HK",
   },
   {
     key: "h1",
-    project: PROJECTS[2],
+    project: getProject("vr-horror"),
     img: "/projects/horror/horror1.jpg",
     sceneIdx: 0,
     label: "Varlive VR Horror — Scene 1",
   },
   {
+    key: "ar2",
+    project: getProject("run-with-us-webar"),
+    img: "/projects/webar/webar-testkit.jpg",
+    sceneIdx: 1,
+    label: "Run With Us 2026 — Interactive Backdrop & QR Test Kit",
+  },
+  {
     key: "m1",
-    project: PROJECTS[3],
+    project: getProject("central-market-vr"),
     img: "/projects/market/market1.jpg",
     sceneIdx: 0,
     label: "Central Market 1841 — Hall",
   },
   {
     key: "log",
-    project: PROJECTS[1],
+    project: getProject("tm-logbook"),
     img: "/projects/decathlon-logo.svg",
     sceneIdx: 0,
     label: "Store Logbook Compliance — Decathlon HK",
   },
   {
     key: "h2",
-    project: PROJECTS[2],
+    project: getProject("vr-horror"),
     img: "/projects/horror/horror2.jpg",
     sceneIdx: 1,
     label: "Varlive VR Horror — Scene 2",
   },
   {
+    key: "ar3",
+    project: getProject("run-with-us-webar"),
+    img: "/projects/webar/webar-welcome.jpg",
+    sceneIdx: 2,
+    label: "Run With Us 2026 — Bilingual Mobile WebAR UI",
+  },
+  {
     key: "m2",
-    project: PROJECTS[3],
+    project: getProject("central-market-vr"),
     img: "/projects/market/market2.jpg",
     sceneIdx: 1,
     label: "Central Market 1841 — Gallery",
   },
   {
     key: "pwa",
-    project: PROJECTS[5],
+    project: getProject("image-converter"),
     img: "/projects/image_converter_icon.png",
     sceneIdx: 0,
     label: "Secure Offline Image Converter",
   },
   {
     key: "h3",
-    project: PROJECTS[2],
+    project: getProject("vr-horror"),
     img: "/projects/horror/horror3.jpg",
     sceneIdx: 2,
     label: "Varlive VR Horror — Scene 3",
   },
   {
     key: "m3",
-    project: PROJECTS[3],
+    project: getProject("central-market-vr"),
     img: "/projects/market/market3.jpg",
     sceneIdx: 2,
     label: "Central Market 1841 — Archive",
   },
-  { key: "edu", project: PROJECTS[4], sceneIdx: 0, label: "VR Learning Modules" },
+  {
+    key: "edu",
+    project: getProject("vr-edtech"),
+    sceneIdx: 0,
+    label: "VR Learning Modules",
+  },
   {
     key: "h4",
-    project: PROJECTS[2],
+    project: getProject("vr-horror"),
     img: "/projects/horror/horror4.jpg",
     sceneIdx: 3,
     label: "Varlive VR Horror — Scene 4",
   },
   {
     key: "m4",
-    project: PROJECTS[3],
+    project: getProject("central-market-vr"),
     img: "/projects/market/market4.jpg",
     sceneIdx: 3,
     label: "Central Market 1841 — Map Room",
   },
   {
     key: "h5",
-    project: PROJECTS[2],
+    project: getProject("vr-horror"),
     img: "/projects/horror/horror5.jpg",
     sceneIdx: 4,
     label: "Varlive VR Horror — Scene 5",
@@ -124,10 +158,7 @@ export default function CasesShowcase() {
     index: number;
   } | null>(null);
 
-  const visibleProjects =
-    filter === "all"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+  const visibleProjects = PROJECTS.filter((p) => matchesFilter(p, filter));
 
   const activeIdx = visibleProjects.findIndex((p) => p.id === activeId);
   const safeIdx = activeIdx >= 0 ? activeIdx : 0;
@@ -148,8 +179,7 @@ export default function CasesShowcase() {
     setFilter(next);
     setSceneIdx(0);
     setDirection(1);
-    const list =
-      next === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === next);
+    const list = PROJECTS.filter((p) => matchesFilter(p, next));
     if (list.length > 0 && !list.some((p) => p.id === activeId)) {
       setActiveId(list[0].id);
     }
@@ -411,7 +441,17 @@ export default function CasesShowcase() {
                           rel="noopener noreferrer"
                           className={`u-link ${styles.actionLink}`}
                         >
-                          Launch PWA &rarr;
+                          {activeProject.demoLabel || "Launch App"} &rarr;
+                        </a>
+                      )}
+                      {activeProject.secondaryUrl && (
+                        <a
+                          href={activeProject.secondaryUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`u-link ${styles.actionLink}`}
+                        >
+                          {activeProject.secondaryLabel || "Test Kit"} &rarr;
                         </a>
                       )}
                     </div>
@@ -481,6 +521,7 @@ export default function CasesShowcase() {
                     src={slide.img}
                     alt={slide.label}
                     fill
+                    loading="lazy"
                     sizes="280px"
                     className={
                       slide.project.id === "image-converter"

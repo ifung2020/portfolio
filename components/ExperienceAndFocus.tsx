@@ -274,7 +274,7 @@ export default function ExperienceAndFocus() {
               <SplitChars text="REAL OPERATIONS" startIndex={9} />
             </h2>
             <p className={styles.narrative} data-rv="rise">
-              At Decathlon HK I turned daily manual warehouse spreadsheets and multi-zone safety logbooks into automated Google Workspace pipelines. Before that, across Varlive and Sandbox VR, I shipped commercial Unity VR titles and kept high-traffic venue hardware running at 100% uptime.
+              At Decathlon HK I turned daily manual warehouse spreadsheets and multi-zone safety logbooks into automated Google Workspace pipelines. Alongside shipping commercial Unity VR attractions and running 100% uptime floor ops across Varlive and Sandbox VR, I build zero-install browser WebAR experiences like the HKAYD &times; Li-Ning Run With Us 2026 photo backdrop engineered for live crowds.
             </p>
           </div>
         </div>

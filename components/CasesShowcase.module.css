@@ -202,7 +202,7 @@
 
 /* Lock metadata height so hovering between 1-line and 2-line projects never shifts indexList */
 .copySlot {
-  min-height: 290px;
+  min-height: 316px;
 }
 
 .copyBlock {

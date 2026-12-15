@@ -163,6 +163,7 @@ ul {
 .rv-ready [data-rv="list"] > *:nth-child(5) { transition-delay: 240ms; }
 .rv-ready [data-rv="list"] > *:nth-child(6) { transition-delay: 300ms; }
 .rv-ready [data-rv="list"] > *:nth-child(7) { transition-delay: 360ms; }
+.rv-ready [data-rv="list"] > *:nth-child(8) { transition-delay: 420ms; }
 
 .rv-ready [data-rv="photo"] {
   clip-path: inset(100% 0 0 0);

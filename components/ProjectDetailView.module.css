@@ -107,8 +107,14 @@
   align-items: center;
 }
 
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
 .extBtn {
-  align-self: flex-start;
   height: 36px;
   padding: 0 18px;
   background: var(--teal);
@@ -128,6 +134,31 @@
 
 .extBtn:hover {
   background: var(--paper);
+  transform: translateY(-2px);
+}
+
+.extBtnSecondary {
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: var(--paper);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition:
+    border-color 0.22s var(--ease),
+    color 0.22s var(--ease),
+    transform 0.22s var(--ease);
+}
+
+.extBtnSecondary:hover {
+  border-color: var(--teal);
+  color: var(--teal);
   transform: translateY(-2px);
 }
 

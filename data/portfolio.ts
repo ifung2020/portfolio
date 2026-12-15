@@ -15,6 +15,7 @@ export interface ProjectItem {
   short: string;
   title: string;
   category: ProjectCategory;
+  secondaryCategory?: ProjectCategory;
   categoryLabel: string;
   year: string;
   tagline: string;
@@ -23,6 +24,9 @@ export interface ProjectItem {
   /** Word the particles spell when the project has no screenshots. */
   glyph: string;
   demoUrl?: string;
+  demoLabel?: string;
+  secondaryUrl?: string;
+  secondaryLabel?: string;
   role: string;
   overview: string;
   challenge: string;
@@ -49,14 +53,80 @@ export const PROFILE = {
   location: "Hong Kong",
   roles: [
     "Operations Automation",
-    "Unity VR Developer",
+    "Unity VR & WebAR Dev",
     "IT Ops & Support",
     "HSUHK MSIM · 2026",
   ],
-  lead: "I automate the repetitive parts of retail operations and build VR worlds that hold up under real crowds.",
+  lead: "I automate the repetitive parts of retail operations and build VR & WebAR worlds that hold up under real crowds.",
 };
 
 export const PROJECTS: ProjectItem[] = [
+  {
+    id: "run-with-us-webar",
+    short: "Run With Us WebAR",
+    title: "WebAR Photo Backdrop — Run With Us 2026",
+    category: "vr",
+    secondaryCategory: "web",
+    categoryLabel: "HKAYD × Li-Ning · WebAR",
+    year: "2026",
+    tagline:
+      "Zero-app-download mobile WebAR photo filter for a 12ft × 10ft event banner with crowd-proof tracking.",
+    tags: ["Three.js", "MindAR", "WebRTC", "Vite", "Firebase"],
+    images: [
+      "/projects/webar/webar-preview.jpg",
+      "/projects/webar/webar-testkit.jpg",
+      "/projects/webar/webar-welcome.jpg",
+    ],
+    glyph: "AR",
+    demoUrl: "https://run-with-us-2026-ar-hk.web.app/",
+    demoLabel: "Live WebAR App",
+    secondaryUrl: "https://run-with-us-2026-ar-hk.web.app/test-kit.html",
+    secondaryLabel: "Test Kit (Backdrop + QR)",
+    role: "WebAR & Frontend Engineer · Hong Kong Association of Youth Development (HKAYD) × Li-Ning (陽光活力跑)",
+    overview:
+      "A zero-app-download, bilingual (Traditional Chinese / English) browser WebAR photo backdrop experience engineered for a physical 12ft × 10ft event banner at HKAYD × Li-Ning's Run With Us 2026 (陽光活力跑). Event guests scan a printed standee QR code on iOS Safari or Android Chrome to launch a 1080p live AR camera where official vector artwork pops into 3D foreground space around group photos.",
+    challenge:
+      "Physical event photo backdrops face harsh real-world failure modes: crowds of guests standing in front of the banner occlude the lower half of the tracking target, outdoor glare can disrupt optical tracking mid-pose, and mobile browsers/in-app webviews handle WebRTC camera streams and photo saving differently across iOS and Android.",
+    solution:
+      "Compiled a dual-target MindAR tracking file covering both the full 12ft × 10ft banner and the upper 55% header above head height, paired with Three.js sRGB vector rendering, three crowd-proof UX modes (Auto Track, 1-tap Lock Filter, and frustum-scaled touch Free Place), a 1920×1080 WebRTC + HTML5 Canvas composite photo capture pipeline, and an interactive browser Test Kit plus CLI print-signage generator hosted on Firebase Hosting CDN.",
+    metrics: [
+      { label: "CLIENT / EVENT", value: "HKAYD × Li-Ning · 12ft × 10ft Banner" },
+      { label: "TRACKING & 3D", value: "Dual-Target MindAR · Three.js sRGB" },
+      { label: "CAMERA & DELIVERY", value: "1080p30 WebRTC · Zero App Download" },
+    ],
+    features: [
+      {
+        title: "Dual-Target Image Tracking & Occlusion Handling",
+        detail:
+          "Compiled a dual-target MindAR file (targets.mind) indexing both the full backdrop and the upper 55% banner above head height so tracking locks reliably even when groups of guests occlude the lower half.",
+      },
+      {
+        title: "Official Vector AR Filter Pipeline (.ai → Three.js)",
+        detail:
+          "Converted the designer's Adobe Illustrator artwork (Photo backdrop V05 AR version.ai) via Swift PDFKit/CoreGraphics and Python (Pillow / NumPy) into a 2048px transparent PNG rendered in Three.js with sRGBEncoding, NoToneMapping, and a soft depth shadow framing guests in the center.",
+      },
+      {
+        title: "Crowd-Proof UX Modes (Auto · Lock · Free Place)",
+        detail:
+          "Engineered Auto Track, 1-tap Lock Filter (freezing the 3D AR overlay in space for steady group photos), and Free Place (frustum-scaled 1-finger drag and 2-finger pinch-to-scale fallback under glare or dense crowds).",
+      },
+      {
+        title: "Full HD 1080p Camera & Cross-Platform Photo Saving",
+        detail:
+          "Upgraded getUserMedia to 1920×1080 (30 fps) with continuous autofocus and built a high-DPI composite capture pipeline (camera + WebGL overlay + toggleable watermark + 3s countdown) with iOS native Share Sheet, Android/Desktop download, and data:image/jpeg webview preview support.",
+      },
+      {
+        title: "Bilingual (繁/EN) Mobile UI & Interactive Test Kit",
+        detail:
+          "Built a responsive Traditional Chinese / English mobile camera interface alongside a browser-based Test Kit (test-kit.html) combining the 12ft × 10ft target backdrop and live QR code tools for instant remote testing.",
+      },
+      {
+        title: "CLI QR & Print-Ready A4 Signage Generator",
+        detail:
+          "Automated event print production with Node.js, qrcode, and Puppeteer (qr-output/) outputting 2048px print PNGs (backdrop-qr-print.png), vector SVGs (backdrop-qr.svg), and printable A4 standee signage (qr-standee.html).",
+      },
+    ],
+  },
   {
     id: "clp-logistics",
     short: "CLP Shipment Flow",
@@ -310,6 +380,7 @@ export const PROJECTS: ProjectItem[] = [
     images: ["/projects/image_converter_icon.png"],
     glyph: "PWA",
     demoUrl: "https://ifung2020.github.io/ifungconvertor/",
+    demoLabel: "Launch PWA",
     role: "Frontend & PWA Engineer",
     overview:
       "A zero-server, privacy-first Progressive Web App built in React and TypeScript that batch-converts HEIC, SVG, PDF, PNG, WebP, and JPG files entirely inside the user's browser using client-side decoding and HTML5 Canvas/WebAssembly pipelines.",
@@ -382,15 +453,15 @@ export const EXPERIENCES: ExperienceItem[] = [
 
 export const FOCUS = [
   "Workflow Automation",
-  "Unity VR Experiences",
-  "Retail Operations",
+  "Unity VR & WebAR",
+  "Retail & Event Ops",
   "IT Support & Hardware",
   "Web Tools & PWAs",
 ];
 
 export const TOOLKIT = [
-  ["Google Apps Script", "Unity", "C#", "Oculus SDK", "AI State Machines"],
-  ["React", "Next.js", "TypeScript", "Sheets & Triggers", "Networking"],
+  ["Google Apps Script", "Unity & C#", "Three.js & MindAR", "Oculus SDK", "AI State Machines"],
+  ["React & Next.js", "TypeScript & Vite", "WebRTC & Canvas", "Python & Node.js", "Firebase Hosting"],
 ];
 
 export const LANGUAGES = "Cantonese · Mandarin · English";

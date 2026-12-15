@@ -59,15 +59,29 @@ export default function ProjectDetailView({
                 </span>
               ))}
             </div>
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.extBtn}
-              >
-                Launch Live Web App &rarr;
-              </a>
+            {(project.demoUrl || project.secondaryUrl) && (
+              <div className={styles.ctaRow}>
+                {project.demoUrl && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.extBtn}
+                  >
+                    {project.demoLabel || "Launch Live Web App"} &rarr;
+                  </a>
+                )}
+                {project.secondaryUrl && (
+                  <a
+                    href={project.secondaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.extBtnSecondary}
+                  >
+                    {project.secondaryLabel || "Interactive Test Kit"} &rarr;
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </header>

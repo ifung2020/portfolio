@@ -17,9 +17,9 @@ const text = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Steven Lai — Operations Automation & VR Developer",
+  title: "Steven Lai — Operations Automation, VR & WebAR Developer",
   description:
-    "Steven Lai builds retail operations automation and Unity VR experiences in Hong Kong.",
+    "Steven Lai builds retail operations automation, Unity VR attractions, and browser-based WebAR experiences in Hong Kong.",
 };
 
 export default function RootLayout({
