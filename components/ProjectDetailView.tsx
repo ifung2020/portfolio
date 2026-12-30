@@ -3,8 +3,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ProjectItem } from "@/data/portfolio";
-import ParticleGlyphCanvas from "./ParticleGlyphCanvas";
+import { AnimatePresence, motion } from "framer-motion";
+import type { ProjectItem } from "@/data/portfolio";
+import SiteHeader from "./SiteHeader";
+import EditorialFooter from "./EditorialFooter";
+import AppreciateButton from "./AppreciateButton";
+import { ExpandArrow, ExternalArrow } from "./MotionIcons";
 import styles from "./ProjectDetailView.module.css";
 
 interface ProjectDetailViewProps {
@@ -17,8 +21,6 @@ interface ProjectDetailViewProps {
 
 export default function ProjectDetailView({
   project,
-  index,
-  total,
   prevProject,
   nextProject,
 }: ProjectDetailViewProps) {
@@ -27,223 +29,215 @@ export default function ProjectDetailView({
   const safeScene = images.length > 0 ? sceneIdx % images.length : 0;
 
   return (
-    <main className={styles.page}>
-      <div className={styles.inner}>
-        {/* Top Navigation Bar */}
-        <nav className={styles.topBar} aria-label="Case study navigation">
-          <Link href="/#cases" className={`u-link ${styles.backLink}`}>
-            &larr; Back to Cases
+    <div className={styles.page}>
+      <SiteHeader compact />
+
+      <main className={`container ${styles.main}`}>
+        {/* Quiet Breadcrumb Return */}
+        <div className={styles.backRow}>
+          <Link href="/#work" className={`arrow-link ${styles.backLink}`}>
+            <span>← All selected work</span>
           </Link>
-          <span className={styles.caseBadge}>
-            CASE {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} &middot;{" "}
-            {project.categoryLabel} &middot; {project.year}
+          <span className={`num ${styles.metaStamp}`}>
+            {project.client} · {project.year}
           </span>
-        </nav>
+        </div>
 
-        {/* Hero Title & Metadata */}
-        <header className={styles.heroHeader}>
-          <div>
-            <p className={styles.eyebrow}>
-              {project.categoryLabel} &middot; {project.year}
-            </p>
-            <h1 className={`display ${styles.title}`}>{project.title}</h1>
-          </div>
+        {/* Editorial Hero Header */}
+        <header className={styles.heroGrid}>
+          <h1 className={`disp ${styles.title}`}>{project.title}</h1>
 
-          <div className={styles.heroSide}>
+          <div className={styles.heroAside}>
             <p className={styles.tagline}>{project.tagline}</p>
-            <p className={styles.roleLine}>{project.role}</p>
-            <div className={styles.tagRow}>
-              {project.tags.map((tag) => (
-                <span key={tag} className={styles.tagPill}>
-                  {tag}
-                </span>
-              ))}
+            <p className={styles.role}>{project.role}</p>
+
+            <div className={styles.ctaRow}>
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary arrow-link"
+                >
+                  <span>{project.demoLabel || "Launch live app"}</span>
+                  <ExternalArrow size={14} />
+                </a>
+              )}
+              {project.secondaryUrl && (
+                <a
+                  href={project.secondaryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-tonal arrow-link"
+                >
+                  <span>{project.secondaryLabel || "Test Kit"}</span>
+                  <ExternalArrow size={14} />
+                </a>
+              )}
+              <AppreciateButton
+                projectId={project.id}
+                projectTitle={project.short}
+              />
             </div>
-            {(project.demoUrl || project.secondaryUrl) && (
-              <div className={styles.ctaRow}>
-                {project.demoUrl && (
-                  <a
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.extBtn}
-                  >
-                    {project.demoLabel || "Launch Live Web App"} &rarr;
-                  </a>
-                )}
-                {project.secondaryUrl && (
-                  <a
-                    href={project.secondaryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.extBtnSecondary}
-                  >
-                    {project.secondaryLabel || "Interactive Test Kit"} &rarr;
-                  </a>
-                )}
-              </div>
-            )}
           </div>
         </header>
 
-        {/* 3-Column Metrics Strip */}
-        <section className={styles.metricsGrid} aria-label="Project specifications">
-          {project.metrics.map((m) => (
-            <div key={m.label} className={styles.metricCard}>
-              <span className={styles.metricLabel}>{m.label}</span>
-              <span className={styles.metricValue}>{m.value}</span>
+        {/* Tonal Specification Strip (slashed-zero tabular numerals, zero 1px borders) */}
+        <section className={styles.metricsRow} aria-label="Project specifications">
+          {project.metrics.map((metric) => (
+            <div key={metric.label} className={styles.metricTile}>
+              <span className={styles.metricLabel}>{metric.label}</span>
+              <span className={`num ${styles.metricValue}`}>{metric.value}</span>
             </div>
           ))}
         </section>
 
-        {/* Visual Showcase Stage */}
-        <section className={styles.visualSection} aria-label="Project visual showcase">
-          <div className={styles.visualStage}>
+        {/* Main Visual Stage + Thumbnails */}
+        <section className={styles.visualSection} aria-label="Project visuals">
+          <div className={styles.stageMat}>
+            <div className={styles.stageFrame}>
             {images.length > 0 ? (
-              <>
-                <Image
-                  src={images[safeScene]}
-                  alt={`${project.title} — scene ${safeScene + 1}`}
-                  fill
-                  priority
-                  sizes="(max-width: 1440px) 95vw, 1360px"
-                  className={
-                    project.id === "image-converter"
-                      ? styles.imgContain
-                      : styles.imgCover
-                  }
-                />
-                {images.length > 1 && (
-                  <div className={styles.stageControls}>
-                    <span className={styles.stageCounter}>
-                      SCENE {safeScene + 1} / {images.length}
-                    </span>
-                    <div className={styles.stageBtns}>
-                      <button
-                        type="button"
-                        className={styles.stageBtn}
-                        onClick={() =>
-                          setSceneIdx((p) => (p - 1 + images.length) % images.length)
-                        }
-                      >
-                        &larr; Prev
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.stageBtn}
-                        onClick={() => setSceneIdx((p) => (p + 1) % images.length)}
-                      >
-                        Next &rarr;
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={images[safeScene]}
+                  className={styles.stageInner}
+                  initial={{ opacity: 0, scale: 1.015 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: 0.14, ease: [0.32, 0, 0.67, 0] },
+                  }}
+                >
+                  <Image
+                    src={images[safeScene]}
+                    alt={`${project.title} — view ${safeScene + 1}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1360px) 94vw, 1280px"
+                    className={
+                      project.imageFit === "contain"
+                        ? styles.imgContain
+                        : styles.imgCover
+                    }
+                  />
+                </motion.div>
+              </AnimatePresence>
             ) : (
-              <ParticleGlyphCanvas glyph={project.glyph} label={project.title} />
+              <div className={styles.specimenStage}>
+                <span className={`disp ${styles.specimenHeadline}`}>
+                  {project.short}
+                </span>
+                <p className={styles.specimenSub}>
+                  {project.tags.join(" · ")}
+                </p>
+              </div>
             )}
+          </div>
           </div>
 
           {images.length > 1 && (
-            <div className={styles.thumbStrip} aria-label="Scene thumbnails">
-              {images.map((img, idx) => (
-                <button
-                  key={img}
-                  type="button"
-                  className={`${styles.thumbBtn} ${
-                    idx === safeScene ? styles.thumbBtnActive : ""
-                  }`}
-                  onClick={() => setSceneIdx(idx)}
-                  aria-label={`Select scene ${idx + 1}`}
-                >
-                  <Image
-                    src={img}
-                    alt={`${project.title} thumbnail ${idx + 1}`}
-                    fill
-                    sizes="130px"
-                    className={styles.imgCover}
-                  />
-                </button>
-              ))}
+            <div className={styles.thumbRow} aria-label="Gallery thumbnails">
+              {images.map((img, idx) => {
+                const active = idx === safeScene;
+                return (
+                  <button
+                    key={img}
+                    type="button"
+                    onClick={() => setSceneIdx(idx)}
+                    aria-label={`View frame ${idx + 1}`}
+                    aria-current={active ? "true" : undefined}
+                    className={`${styles.thumbBtn} ${
+                      active ? styles.thumbBtnActive : ""
+                    }`}
+                  >
+                    <Image
+                      src={img}
+                      alt={`${project.title} thumbnail ${idx + 1}`}
+                      fill
+                      loading="lazy"
+                      sizes="136px"
+                      className={styles.imgCover}
+                    />
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
 
-        {/* Executive Overview + Challenge / Engineering Solution */}
-        <section className={styles.editorialSection} aria-label="Case study overview">
-          <div className={styles.overviewBlock}>
-            <p className={styles.secLabel}>OVERVIEW</p>
-            <p className={styles.overviewText}>{project.overview}</p>
-          </div>
+        {/* Narrative Overview + Split Challenge & Architecture */}
+        <section className={styles.editorialSection} aria-label="Project architecture">
+          <p className={styles.overview}>{project.overview}</p>
 
-          <div className={styles.splitGrid}>
-            <div className={styles.splitCol}>
-              <p className={styles.secLabel}>01 / THE CHALLENGE</p>
-              <h2 className={`display ${styles.splitHeading}`}>
-                OPERATIONAL BOTTLENECK
+          <div className={styles.splitColumns}>
+            <div className={styles.narrativeCol}>
+              <h2 className={`disp ${styles.colHeading}`}>
+                The <span className="g">bottleneck</span>
               </h2>
-              <p className={styles.splitBody}>{project.challenge}</p>
+              <p className={styles.colBody}>{project.challenge}</p>
             </div>
 
-            <div className={styles.splitCol}>
-              <p className={styles.secLabel}>02 / THE SOLUTION</p>
-              <h2 className={`display ${styles.splitHeading}`}>
-                ENGINEERING ARCHITECTURE
+            <div className={styles.narrativeCol}>
+              <h2 className={`disp ${styles.colHeading}`}>
+                The <span className="g">architecture</span>
               </h2>
-              <p className={styles.splitBody}>{project.solution}</p>
+              <p className={styles.colBody}>{project.solution}</p>
             </div>
           </div>
         </section>
 
-        {/* Key Features & Deliverables */}
-        <section className={styles.featuresSection} aria-label="Key capabilities">
-          <p className={styles.secLabel}>03 / KEY DELIVERABLES</p>
-          <h2 className={`display ${styles.featuresHeading}`}>
-            SYSTEM CAPABILITIES
-          </h2>
+        {/* Deliverables Grid */}
+        <section className={styles.deliverablesSection} aria-label="What was built">
+          <div className={styles.deliverablesHead}>
+            <h2 className={`disp ${styles.sectionHeading}`}>
+              What was <span className="g">built</span>
+            </h2>
+            <p className={`num ${styles.stackLine}`}>
+              {project.tags.join(" · ")}
+            </p>
+          </div>
 
           <div className={styles.featuresGrid}>
-            {project.features.map((feat, idx) => (
-              <div key={feat.title} className={styles.featureCard}>
-                <span className={styles.featureNum}>
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
+            {project.features.map((feat) => (
+              <article key={feat.title} className={styles.featureTile}>
                 <h3 className={styles.featureTitle}>{feat.title}</h3>
                 <p className={styles.featureDetail}>{feat.detail}</p>
-              </div>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* Bottom Case Switcher */}
-        <nav className={styles.bottomNav} aria-label="Next and previous projects">
-          <div className={styles.navColPrev}>
-            <span className={styles.navSub}>&larr; PREVIOUS CASE</span>
-            <Link
-              href={`/projects/${prevProject.id}`}
-              className={`display ${styles.navBigLink}`}
-            >
+        {/* Previous / Next Navigation */}
+        <nav className={styles.pager} aria-label="Adjacent case studies">
+          <Link
+            href={`/projects/${prevProject.id}`}
+            className={styles.pagerLink}
+          >
+            <span className={styles.pagerDir}>Previous case</span>
+            <span className={`disp ${styles.pagerName}`}>
               {prevProject.short}
-            </Link>
-          </div>
+            </span>
+          </Link>
 
-          <div className={styles.navColCenter}>
-            <Link href="/#cases" className={`u-link ${styles.backLink}`}>
-              All Cases
-            </Link>
-          </div>
-
-          <div className={styles.navColNext}>
-            <span className={styles.navSub}>NEXT CASE &rarr;</span>
-            <Link
-              href={`/projects/${nextProject.id}`}
-              className={`display ${styles.navBigLink}`}
-            >
+          <Link
+            href={`/projects/${nextProject.id}`}
+            className={`${styles.pagerLink} ${styles.pagerLinkRight}`}
+          >
+            <span className={styles.pagerDir}>
+              Next case <ExpandArrow size={14} />
+            </span>
+            <span className={`disp ${styles.pagerName}`}>
               {nextProject.short}
-            </Link>
-          </div>
+            </span>
+          </Link>
         </nav>
-      </div>
-    </main>
+      </main>
+
+      <EditorialFooter surface="white" />
+    </div>
   );
 }

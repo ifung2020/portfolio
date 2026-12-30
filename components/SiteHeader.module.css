@@ -1,0 +1,294 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  padding-top: 16px;
+  padding-bottom: 10px;
+  pointer-events: none;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brandPill,
+.navPill,
+.actionPill {
+  pointer-events: auto;
+  height: 48px;
+  border-radius: var(--radius-control);
+  background-color: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sticker);
+}
+
+/* Left tilted logo pill */
+.brandPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 14px;
+  transform: rotate(-2deg);
+  transition:
+    transform 220ms var(--spring),
+    box-shadow 160ms var(--ease-out);
+}
+
+.brandPill:hover {
+  transform: rotate(0deg) translateY(1px);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.brandName {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Center floating nav pill */
+.navPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.navLink,
+.menuTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.navLink:hover,
+.menuTrigger:hover {
+  background-color: var(--tile);
+}
+
+.menuTrigger[data-popup-open] {
+  background-color: var(--ink);
+  color: #ffffff;
+}
+
+.chevron {
+  transition: transform 200ms var(--ease-out);
+}
+
+.menuTrigger[data-popup-open] .chevron {
+  transform: rotate(180deg);
+}
+
+.positioner {
+  z-index: 70;
+}
+
+/* Crisp sticker-bordered dropdown with fast exit */
+.menuPopup {
+  min-width: 276px;
+  padding: 6px;
+  border-radius: 18px;
+  background-color: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink), var(--shadow-float);
+  transform-origin: var(--transform-origin);
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 220ms var(--ease-out);
+  isolation: isolate;
+}
+
+.menuPopup[data-starting-style] {
+  opacity: 0;
+  transform: scale(0.95) translateY(-5px);
+}
+
+.menuPopup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96) translateY(-3px);
+  transition:
+    opacity 110ms var(--ease-in),
+    transform 120ms var(--ease-in);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  color: var(--ink);
+  outline: none;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.menuItem[data-highlighted],
+.menuItem:hover {
+  background-color: var(--tile);
+}
+
+.menuItemCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menuItemLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.menuItemMeta {
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+/* Right tilted action pill */
+.actionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 14px;
+  transform: rotate(2deg);
+  transition:
+    transform 220ms var(--spring),
+    box-shadow 160ms var(--ease-out);
+}
+
+.actionPill:hover {
+  transform: rotate(0deg) translateY(1px);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.resumeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 0 6px;
+  white-space: nowrap;
+  transition: color 160ms var(--ease-out);
+}
+
+.resumeLink:hover {
+  color: var(--brand);
+}
+
+.copyChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  background: radial-gradient(
+    130% 120% at 50% 0%,
+    var(--brand-top),
+    var(--brand-bot) 72%
+  );
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 2px 0 var(--brand-lip);
+  transition:
+    filter 150ms var(--ease-out),
+    transform 110ms var(--ease-out),
+    box-shadow 110ms var(--ease-out);
+}
+
+.copyChip:hover {
+  filter: brightness(1.06);
+}
+
+.copyChip:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.copyChipOk {
+  background: radial-gradient(
+    130% 120% at 50% 0%,
+    var(--emerald-top),
+    var(--emerald) 72%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 2px 0 var(--emerald-lip);
+}
+
+@media (max-width: 960px) {
+  .navPill {
+    display: none;
+  }
+
+  .brandPill,
+  .actionPill {
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .brandName,
+  .resumeLink {
+    display: none;
+  }
+
+  .brandPill {
+    padding: 0 8px;
+  }
+
+  .actionPill {
+    padding: 0 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandPill,
+  .actionPill,
+  .menuPopup,
+  .chevron {
+    transition: none;
+    transform: none;
+  }
+}

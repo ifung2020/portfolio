@@ -1,0 +1,40 @@
+.viewport {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 95;
+  pointer-events: none;
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px 11px 12px;
+  border-radius: 999px;
+  background-color: var(--ink);
+  color: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--brand), var(--shadow-float);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: var(--emerald-dot);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.text {
+  line-height: 1;
+}

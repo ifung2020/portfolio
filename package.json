@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@types/three": "^0.187.0",
     "framer-motion": "^12.29.2",
     "lucide-react": "^0.563.0",

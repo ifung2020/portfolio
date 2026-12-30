@@ -1,0 +1,464 @@
+.section {
+  padding-top: var(--section-gap);
+  padding-bottom: var(--section-gap);
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: clamp(40px, 5.5vh, 60px);
+}
+
+.heading {
+  font-size: var(--fs-h2);
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(18px, 2.5vw, 28px);
+}
+
+.tabBtn {
+  position: relative;
+  padding: 8px 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  transition: color 180ms var(--ease-out);
+}
+
+.tabBtn:hover,
+.tabBtn[data-active] {
+  color: var(--ink);
+}
+
+.tabIndicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: var(--active-tab-width);
+  transform: translateX(var(--active-tab-left));
+  border-radius: 999px;
+  background-color: var(--brand);
+  transition:
+    transform 260ms var(--ease-out),
+    width 260ms var(--ease-out);
+  pointer-events: none;
+}
+
+.splitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: stretch;
+}
+
+.projectList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Protruding soft tile highlight keeping text locked to shared rail */
+.row {
+  margin-inline: -18px;
+  padding: 22px 18px;
+  border-radius: 22px;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.rowActive,
+.row:hover {
+  background-color: var(--tile);
+}
+
+.rowHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rowTitle {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.rowTitleLink {
+  transition: color 160ms var(--ease-out);
+}
+
+.rowTitleLink:hover {
+  color: var(--brand);
+}
+
+.rowMeta {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.rowTagline {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: 58ch;
+}
+
+.rowActions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.caseLink {
+  color: var(--brand);
+}
+
+.extLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 20, 20, 0.22);
+  text-underline-offset: 4px;
+}
+
+.extLink:hover {
+  text-decoration-color: var(--brand);
+  color: var(--brand);
+}
+
+/* Sticky Right Preview Stage (stretches full grid height so stickyWrap follows scroll smoothly) */
+.previewCol {
+  min-width: 0;
+  align-self: stretch;
+}
+
+.stickyWrap {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.previewMat {
+  padding: 8px;
+  border-radius: var(--radius-tile);
+  background-color: var(--tile);
+  border: 1px solid var(--line);
+}
+
+.previewFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background-color: #ffffff;
+  border-radius: var(--radius-stage);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  isolation: isolate;
+}
+
+.previewInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.imgCover {
+  object-fit: cover;
+}
+
+.imgContain {
+  object-fit: contain;
+  padding: 28px;
+}
+
+.specimenCard {
+  width: 100%;
+  height: 100%;
+  padding: 28px;
+  background-color: var(--brand);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.specimenTitle {
+  font-size: clamp(32px, 2.8vw, 42px);
+  line-height: 1.02;
+}
+
+.specimenNote {
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 34ch;
+}
+
+.specimenTags {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lime);
+}
+
+.previewMeta {
+  padding: 18px 20px;
+  border-radius: 22px;
+  background-color: var(--p1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.previewMetaTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.previewDiscipline {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.previewControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctrlBtn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background-color: #ffffff;
+  color: var(--ink);
+  border: 1.5px solid #dcdcd6;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.ctrlBtn:hover {
+  border-color: var(--ink);
+}
+
+.ctrlBtn:active {
+  transform: scale(0.96);
+}
+
+.frameCount {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding-inline: 2px;
+}
+
+.previewMetric {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.previewFootRow {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.previewStack {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Base UI Lightbox Dialog — crisp white sticker dialog */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: rgba(20, 20, 20, 0.72);
+  opacity: 1;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.modalBackdrop[data-starting-style] {
+  opacity: 0;
+}
+
+.modalBackdrop[data-ending-style] {
+  opacity: 0;
+  transition: opacity 130ms var(--ease-in);
+}
+
+.modalViewport {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gutter);
+}
+
+.modalBox {
+  width: 100%;
+  max-width: 1080px;
+  padding: clamp(18px, 2.6vw, 28px);
+  border-radius: 28px;
+  background-color: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 8px 0 var(--ink), var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  isolation: isolate;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.modalBox[data-starting-style] {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+}
+
+.modalBox[data-ending-style] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 120ms var(--ease-in),
+    transform 130ms var(--ease-in);
+}
+
+.modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.modalTitle {
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.modalCount {
+  margin-top: 4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.modalStage {
+  position: relative;
+  width: 100%;
+  height: min(64svh, 580px);
+  background-color: var(--tile);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.modalImg {
+  object-fit: contain;
+}
+
+.modalNav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalBtn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  background-color: #ffffff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sticker-sm);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
+}
+
+.modalBtn:hover {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.modalBtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+@media (max-width: 960px) {
+  .splitGrid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .previewCol {
+    order: -1;
+  }
+
+  .stickyWrap {
+    position: static;
+  }
+
+  .row {
+    margin-inline: -12px;
+    padding: 18px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabIndicator,
+  .modalBackdrop,
+  .modalBox {
+    transition: none;
+  }
+}

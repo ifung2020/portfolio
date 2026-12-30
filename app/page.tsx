@@ -1,22 +1,24 @@
-import RevealObserver from "@/components/RevealObserver";
-import HeroSection from "@/components/HeroSection";
-import ExperienceAndFocus from "@/components/ExperienceAndFocus";
-import CasesShowcase from "@/components/CasesShowcase";
-import ParticleWaveFooter from "@/components/ParticleWaveFooter";
+import SiteHeader from "@/components/SiteHeader";
+import HeroStage from "@/components/HeroStage";
+import WorkShowcase from "@/components/WorkShowcase";
+import ExperienceLedger from "@/components/ExperienceLedger";
+import EditorialFooter from "@/components/EditorialFooter";
+import CursorCrewBuilder from "@/components/CursorCrewBuilder";
 
 export default function Home() {
   return (
     <>
-      <a href="#cases" className="sr-only">
-        Skip to cases
+      <a href="#work" className="sr-only">
+        Skip to selected work
       </a>
-      <RevealObserver />
+      <CursorCrewBuilder />
+      <SiteHeader />
       <main>
-        <HeroSection />
-        <ExperienceAndFocus />
-        <CasesShowcase />
-        <ParticleWaveFooter />
+        <HeroStage />
+        <WorkShowcase />
+        <ExperienceLedger />
       </main>
+      <EditorialFooter />
     </>
   );
 }
