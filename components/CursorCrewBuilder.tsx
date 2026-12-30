@@ -5,20 +5,25 @@ import styles from "./CursorCrewBuilder.module.css";
 
 interface CrewMember {
   id: string;
-  name: string;
   color: string;
 }
 
 const CREW: CrewMember[] = [
-  { id: "steven", name: "Steven", color: "#5B84FF" },
-  { id: "webar", name: "WebAR", color: "#E5539B" },
-  { id: "unity", name: "Unity", color: "#7C5CFF" },
-  { id: "ops", name: "Ops", color: "#10A37F" },
-  { id: "ui", name: "UI", color: "#F2711C" },
-  { id: "3d", name: "3D", color: "#EAB308" },
+  { id: "c1", color: "#5B84FF" },
+  { id: "c2", color: "#E5539B" },
+  { id: "c3", color: "#7C5CFF" },
+  { id: "c4", color: "#10A37F" },
+  { id: "c5", color: "#F2711C" },
+  { id: "c6", color: "#EAB308" },
 ];
 
 type CursorShape = "arrow" | "crosshair" | "ibeam";
+type DragCorner = "tl" | "tr" | "bl" | "br";
+
+interface Point {
+  x: number;
+  y: number;
+}
 
 interface ActiveBox {
   id: string;
@@ -37,7 +42,6 @@ interface ActiveBox {
 
 interface ActiveCursor {
   id: string;
-  name: string;
   color: string;
   x: number;
   y: number;
@@ -50,77 +54,128 @@ interface TextSnapshot {
   fullText: string;
 }
 
+interface LoaderCursor {
+  id: string;
+  color: string;
+  startX: number;
+  startY: number;
+  angle: number;
+  radius: number;
+  burstX: number;
+  burstY: number;
+}
+
 interface PieceJob {
   id: string;
   el: HTMLElement;
   mode: "drag" | "type";
+  dragCorner: DragCorner;
   crew: CrewMember;
-  startX: number;
-  startY: number;
+  start: Point;
+  cp1Bias: Point;
+  cp2Bias: Point;
+  exitDir: Point;
   delayMs: number;
   approachMs: number;
+  settleMs: number;
   buildMs: number;
   fadeMs: number;
+  exitMs: number;
   textNodes: TextSnapshot[];
   totalChars: number;
+  charTimings: number[];
   startedAt: number;
   done: boolean;
 }
 
-interface AmbientDrifter {
+interface WanderCursor {
+  id: string;
   crew: CrewMember;
-  anchorXRatio: number;
-  anchorYRatio: number;
-  radiusX: number;
-  radiusY: number;
-  speedX: number;
-  speedY: number;
-  phase: number;
+  zone: "topLeft" | "topRight" | "bottomRight";
+  from: Point;
+  to: Point;
+  cp1: Point;
+  cp2: Point;
+  segStart: number;
+  moveMs: number;
+  pauseMs: number;
 }
 
-const AMBIENT_DRIFTERS: AmbientDrifter[] = [
-  {
-    crew: CREW[0],
-    anchorXRatio: 0.09,
-    anchorYRatio: 0.23,
-    radiusX: 18,
-    radiusY: 14,
-    speedX: 0.42,
-    speedY: 0.31,
-    phase: 0.4,
-  },
-  {
-    crew: CREW[1],
-    anchorXRatio: 0.86,
-    anchorYRatio: 0.23,
-    radiusX: 20,
-    radiusY: 16,
-    speedX: 0.36,
-    speedY: 0.46,
-    phase: 2.1,
-  },
-  {
-    crew: CREW[2],
-    anchorXRatio: 0.83,
-    anchorYRatio: 0.81,
-    radiusX: 24,
-    radiusY: 16,
-    speedX: 0.33,
-    speedY: 0.27,
-    phase: 4.2,
-  },
-];
+function rand(min: number, max: number): number {
+  return min + Math.random() * (max - min);
+}
+
+function pick<T>(arr: readonly T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
 
 function easeOutCubic(t: number): number {
-  const clamped = Math.max(0, Math.min(1, t));
-  return 1 - Math.pow(1 - clamped, 3);
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - c, 3);
 }
 
-function easeInOutQuad(t: number): number {
-  const clamped = Math.max(0, Math.min(1, t));
-  return clamped < 0.5
-    ? 2 * clamped * clamped
-    : 1 - Math.pow(-2 * clamped + 2, 2) / 2;
+function easeInOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+function cubicBezier(
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  p3: Point,
+  t: number
+): Point {
+  const u = 1 - t;
+  const tt = t * t;
+  const uu = u * u;
+  return {
+    x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+    y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y,
+  };
+}
+
+function randomZonePoint(
+  zone: WanderCursor["zone"],
+  vw: number,
+  vh: number
+): Point {
+  if (zone === "topLeft") {
+    return { x: rand(vw * 0.04, vw * 0.16), y: rand(vh * 0.16, vh * 0.34) };
+  }
+  if (zone === "topRight") {
+    return { x: rand(vw * 0.8, vw * 0.94), y: rand(vh * 0.16, vh * 0.36) };
+  }
+  return { x: rand(vw * 0.76, vw * 0.93), y: rand(vh * 0.7, vh * 0.88) };
+}
+
+function makeWanderSegment(
+  from: Point,
+  zone: WanderCursor["zone"],
+  vw: number,
+  vh: number,
+  now: number
+) {
+  const to = randomZonePoint(zone, vw, vh);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const cp1 = {
+    x: from.x + dx * rand(0.2, 0.45) + rand(-48, 48),
+    y: from.y + dy * rand(0.2, 0.45) + rand(-42, 42),
+  };
+  const cp2 = {
+    x: from.x + dx * rand(0.55, 0.85) + rand(-48, 48),
+    y: from.y + dy * rand(0.55, 0.85) + rand(-42, 42),
+  };
+  return {
+    from,
+    to,
+    cp1,
+    cp2,
+    segStart: now,
+    moveMs: rand(2400, 4200),
+    pauseMs: rand(650, 1900),
+  };
 }
 
 function collectTextNodes(el: HTMLElement): TextSnapshot[] {
@@ -135,6 +190,37 @@ function collectTextNodes(el: HTMLElement): TextSnapshot[] {
     current = walker.nextNode();
   }
   return list;
+}
+
+function buildHumanCharTimings(snapshots: TextSnapshot[]): number[] {
+  const full = snapshots.map((s) => s.fullText).join("");
+  if (full.length === 0) return [];
+  const weights: number[] = [];
+  let sum = 0;
+  for (let i = 0; i < full.length; i++) {
+    const ch = full[i];
+    let w = rand(0.55, 1.45);
+    if (ch === " ") w *= rand(1.15, 1.9);
+    else if (ch === "." || ch === "," || ch === "—" || ch === "·") {
+      w *= rand(1.8, 2.8);
+    }
+    sum += w;
+    weights.push(sum);
+  }
+  return weights.map((v) => v / sum);
+}
+
+function charsAtProgress(timings: number[], t: number): number {
+  if (timings.length === 0) return 0;
+  if (t >= 1) return timings.length;
+  let lo = 0;
+  let hi = timings.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (timings[mid] <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  return Math.max(1, lo);
 }
 
 function setTypedCharCount(
@@ -190,11 +276,69 @@ function setTypedCharCount(
   return null;
 }
 
+function cornerCoords(
+  rect: DOMRect,
+  corner: DragCorner
+): { start: Point; end: Point } {
+  if (corner === "tr") {
+    return {
+      start: { x: rect.right, y: rect.top },
+      end: { x: rect.left, y: rect.bottom },
+    };
+  }
+  if (corner === "bl") {
+    return {
+      start: { x: rect.left, y: rect.bottom },
+      end: { x: rect.right, y: rect.top },
+    };
+  }
+  if (corner === "br") {
+    return {
+      start: { x: rect.right, y: rect.bottom },
+      end: { x: rect.left, y: rect.top },
+    };
+  }
+  return {
+    start: { x: rect.left, y: rect.top },
+    end: { x: rect.right, y: rect.bottom },
+  };
+}
+
+function randomEntryPoint(rect: DOMRect, vw: number, vh: number): Point {
+  const edge = Math.floor(Math.random() * 4);
+  if (edge === 0) {
+    return {
+      x: -rand(28, 72),
+      y: Math.max(20, Math.min(vh - 20, rect.top + rand(-220, 220))),
+    };
+  }
+  if (edge === 1) {
+    return {
+      x: vw + rand(28, 72),
+      y: Math.max(20, Math.min(vh - 20, rect.top + rand(-220, 220))),
+    };
+  }
+  if (edge === 2) {
+    return {
+      x: Math.max(24, Math.min(vw - 24, rect.left + rand(-260, 260))),
+      y: -rand(28, 64),
+    };
+  }
+  return {
+    x: Math.max(24, Math.min(vw - 24, rect.left + rand(-260, 260))),
+    y: vh + rand(28, 64),
+  };
+}
+
+function clearElementInline(el: HTMLElement) {
+  el.style.clipPath = "";
+  el.style.opacity = "";
+  el.style.minHeight = "";
+  el.style.minWidth = "";
+}
+
 function restoreElement(job: PieceJob) {
-  job.el.style.clipPath = "";
-  job.el.style.opacity = "";
-  job.el.style.minHeight = "";
-  job.el.style.minWidth = "";
+  clearElementInline(job.el);
   for (const snap of job.textNodes) {
     if (snap.node.textContent !== snap.fullText) {
       snap.node.textContent = snap.fullText;
@@ -203,13 +347,23 @@ function restoreElement(job: PieceJob) {
 }
 
 export default function CursorCrewBuilder() {
+  const [loaderPhase, setLoaderPhase] = useState<
+    "scanning" | "converging" | "burst" | "done"
+  >("scanning");
   const [cursors, setCursors] = useState<ActiveCursor[]>([]);
   const [boxes, setBoxes] = useState<ActiveBox[]>([]);
 
   const jobsRef = useRef<PieceJob[]>([]);
-  const builtGroupsRef = useRef<Set<string>>(new Set());
-  const rafRef = useRef<number>(0);
+  const loaderCursorsRef = useRef<LoaderCursor[]>([]);
+  const loaderStartRef = useRef<number>(0);
+  const loaderActiveRef = useRef<boolean>(true);
+  const builtElsRef = useRef<WeakSet<HTMLElement>>(new WeakSet());
+  const primedElsRef = useRef<Set<HTMLElement>>(new Set());
+  const crewCounterRef = useRef<number>(0);
+  const lastCrewPosRef = useRef<Map<string, Point>>(new Map());
+  const wandersRef = useRef<WanderCursor[]>([]);
   const ambientSinceRef = useRef<number | null>(null);
+  const rafRef = useRef<number>(0);
 
   const stopLoop = useCallback(() => {
     if (rafRef.current) {
@@ -223,7 +377,12 @@ export default function CursorCrewBuilder() {
     for (const job of jobsRef.current) {
       restoreElement(job);
     }
+    for (const el of primedElsRef.current) {
+      clearElementInline(el);
+    }
+    primedElsRef.current.clear();
     jobsRef.current = [];
+    wandersRef.current = [];
     ambientSinceRef.current = null;
     setCursors([]);
     setBoxes([]);
@@ -233,13 +392,77 @@ export default function CursorCrewBuilder() {
     if (rafRef.current) return;
 
     const tick = (now: number) => {
-      const activeJobs = jobsRef.current;
       const nextCursors: ActiveCursor[] = [];
       const nextBoxes: ActiveBox[] = [];
       let anyJobAlive = false;
 
-      for (const job of activeJobs) {
+      // ---- Loading Screen Ring (cursors converge & orbit center SL icon, then burst out) ----
+      if (loaderActiveRef.current) {
+        const tMs = now - loaderStartRef.current;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const cx = vw * 0.5;
+        const cy = vh * 0.5;
+
+        const rushMs = 580;
+        const orbitMs = 920;
+        const burstMs = 440;
+
+        for (const lc of loaderCursorsRef.current) {
+          let x = lc.startX;
+          let y = lc.startY;
+          let opacity = 1;
+
+          if (tMs < rushMs) {
+            const p = easeOutCubic(tMs / rushMs);
+            const targetX = cx + Math.cos(lc.angle) * lc.radius;
+            const targetY = cy + Math.sin(lc.angle) * lc.radius;
+            x = lc.startX + (targetX - lc.startX) * p;
+            y = lc.startY + (targetY - lc.startY) * p;
+          } else if (tMs < rushMs + orbitMs) {
+            const op = (tMs - rushMs) / orbitMs;
+            const spinAngle = lc.angle + op * Math.PI * 2.1;
+            const pulseR = lc.radius * (0.94 + Math.sin(op * Math.PI) * 0.12);
+            x = cx + Math.cos(spinAngle) * pulseR;
+            y = cy + Math.sin(spinAngle) * pulseR;
+          } else {
+            const bp = easeOutCubic(
+              Math.min(1, (tMs - rushMs - orbitMs) / burstMs)
+            );
+            const endAngle = lc.angle + Math.PI * 2.1;
+            const fromX = cx + Math.cos(endAngle) * lc.radius;
+            const fromY = cy + Math.sin(endAngle) * lc.radius;
+            x = fromX + (lc.burstX - fromX) * bp;
+            y = fromY + (lc.burstY - fromY) * bp;
+            opacity = Math.max(0, 1 - bp * 1.15);
+          }
+
+          if (opacity > 0.02) {
+            nextCursors.push({
+              id: lc.id,
+              color: lc.color,
+              x,
+              y,
+              shape: "arrow",
+              opacity,
+            });
+          }
+        }
+
+        if (tMs >= rushMs + orbitMs + burstMs) {
+          loaderActiveRef.current = false;
+          setLoaderPhase("done");
+        }
+      }
+
+      // ---- Organic Slower Randomized Page Builder ----
+      for (const job of jobsRef.current) {
         if (job.done) continue;
+
+        if (!job.el.isConnected) {
+          job.done = true;
+          continue;
+        }
 
         const elapsed = now - job.startedAt - job.delayMs;
         if (elapsed < 0) {
@@ -254,7 +477,14 @@ export default function CursorCrewBuilder() {
           continue;
         }
 
-        const totalEnd = job.approachMs + job.buildMs + job.fadeMs + 340;
+        if (rect.bottom < -160 || rect.top > window.innerHeight + 280) {
+          restoreElement(job);
+          job.done = true;
+          continue;
+        }
+
+        const totalEnd =
+          job.approachMs + job.settleMs + job.buildMs + job.fadeMs + job.exitMs;
 
         if (elapsed >= totalEnd) {
           restoreElement(job);
@@ -264,79 +494,120 @@ export default function CursorCrewBuilder() {
 
         anyJobAlive = true;
 
-        // Phase 1: Cursor approaches top-left of element
+        const corners = cornerCoords(rect, job.dragCorner);
+        const targetStart =
+          job.mode === "drag"
+            ? corners.start
+            : { x: rect.left + 2, y: rect.top + Math.min(22, rect.height * 0.45) };
+
+        // Phase 1: Organic curved Bezier approach
         if (elapsed < job.approachMs) {
-          const p = easeOutCubic(elapsed / job.approachMs);
-          const cx = job.startX + (rect.left - job.startX) * p;
-          const cy =
-            job.startY +
-            (rect.top - job.startY) * p -
-            Math.sin(p * Math.PI) * 28;
+          const t = easeInOutCubic(elapsed / job.approachMs);
+          const dx = targetStart.x - job.start.x;
+          const dy = targetStart.y - job.start.y;
+          const cp1 = {
+            x: job.start.x + dx * 0.32 + job.cp1Bias.x,
+            y: job.start.y + dy * 0.32 + job.cp1Bias.y,
+          };
+          const cp2 = {
+            x: job.start.x + dx * 0.72 + job.cp2Bias.x,
+            y: job.start.y + dy * 0.72 + job.cp2Bias.y,
+          };
+          const pos = cubicBezier(job.start, cp1, cp2, targetStart, t);
+          lastCrewPosRef.current.set(job.crew.id, pos);
 
           nextCursors.push({
             id: job.id,
-            name: job.crew.name,
             color: job.crew.color,
-            x: cx,
-            y: cy,
+            x: pos.x,
+            y: pos.y,
             shape: "arrow",
-            opacity: Math.min(1, p * 2.4),
+            opacity: Math.min(1, t * 2.6),
           });
           continue;
         }
 
-        // Phase 2: Building (drag corner-to-corner OR type character-by-character)
-        const buildElapsed = elapsed - job.approachMs;
+        // Phase 1b: Brief human settle beat before drawing/typing
+        const afterApproach = elapsed - job.approachMs;
+        if (afterApproach < job.settleMs) {
+          lastCrewPosRef.current.set(job.crew.id, targetStart);
+          nextCursors.push({
+            id: job.id,
+            color: job.crew.color,
+            x: targetStart.x,
+            y: targetStart.y,
+            shape: job.mode === "drag" ? "crosshair" : "ibeam",
+            opacity: 1,
+          });
+          continue;
+        }
+
+        // Phase 2: Building (multi-corner drag OR human-cadence typing)
+        const buildElapsed = afterApproach - job.settleMs;
         if (buildElapsed <= job.buildMs) {
           const rawT = buildElapsed / job.buildMs;
-          const p = job.mode === "drag" ? easeInOutQuad(rawT) : rawT;
 
           if (job.mode === "drag") {
-            const curW = Math.max(4, rect.width * p);
-            const curH = Math.max(4, rect.height * p);
-            const rightInset = Math.max(0, (1 - p) * 100);
-            const bottomInset = Math.max(0, (1 - p) * 100);
+            const p = easeInOutCubic(rawT);
+            const curX = corners.start.x + (corners.end.x - corners.start.x) * p;
+            const curY = corners.start.y + (corners.end.y - corners.start.y) * p;
+
+            const boxLeft = Math.min(corners.start.x, curX);
+            const boxTop = Math.min(corners.start.y, curY);
+            const boxW = Math.max(4, Math.abs(curX - corners.start.x));
+            const boxH = Math.max(4, Math.abs(curY - corners.start.y));
+
+            const topInset = Math.max(0, ((boxTop - rect.top) / rect.height) * 100);
+            const leftInset = Math.max(0, ((boxLeft - rect.left) / rect.width) * 100);
+            const rightInset = Math.max(
+              0,
+              ((rect.right - (boxLeft + boxW)) / rect.width) * 100
+            );
+            const bottomInset = Math.max(
+              0,
+              ((rect.bottom - (boxTop + boxH)) / rect.height) * 100
+            );
+
             job.el.style.opacity = "1";
-            job.el.style.clipPath = `inset(0 ${rightInset.toFixed(2)}% ${bottomInset.toFixed(2)}% 0)`;
+            job.el.style.clipPath = `inset(${topInset.toFixed(2)}% ${rightInset.toFixed(2)}% ${bottomInset.toFixed(2)}% ${leftInset.toFixed(2)}%)`;
+
+            lastCrewPosRef.current.set(job.crew.id, { x: curX, y: curY });
 
             nextBoxes.push({
               id: job.id,
-              left: rect.left,
-              top: rect.top,
-              width: curW,
-              height: curH,
-              labelW: Math.round(curW),
-              labelH: Math.round(curH),
+              left: boxLeft,
+              top: boxTop,
+              width: boxW,
+              height: boxH,
+              labelW: Math.round(boxW),
+              labelH: Math.round(boxH),
               opacity: 1,
               showGuides: true,
             });
 
             nextCursors.push({
               id: job.id,
-              name: job.crew.name,
               color: job.crew.color,
-              x: rect.left + curW,
-              y: rect.top + curH,
+              x: curX,
+              y: curY,
               shape: "crosshair",
               opacity: 1,
             });
           } else {
             job.el.style.opacity = "1";
             job.el.style.clipPath = "";
-            const targetChars = Math.max(
-              1,
-              Math.ceil(job.totalChars * easeOutCubic(Math.min(1, rawT * 1.03)))
-            );
+            const targetChars = charsAtProgress(job.charTimings, rawT);
             const caret = setTypedCharCount(job.textNodes, targetChars);
             const cx = caret ? caret.caretX + 3 : rect.left + 8;
-            const cy = caret ? caret.caretY + caret.caretH * 0.5 : rect.top + 16;
+            const cy = caret ? caret.caretY + caret.caretH * 0.5 : rect.top + 14;
+            lastCrewPosRef.current.set(job.crew.id, { x: cx, y: cy });
 
             nextBoxes.push({
               id: job.id,
-              left: rect.left - 5,
-              top: rect.top - 3,
-              width: rect.width + 10,
-              height: rect.height + 6,
+              left: rect.left - 4,
+              top: rect.top - 2,
+              width: rect.width + 8,
+              height: rect.height + 4,
               labelW: Math.round(rect.width),
               labelH: Math.round(rect.height),
               opacity: 1,
@@ -348,7 +619,6 @@ export default function CursorCrewBuilder() {
 
             nextCursors.push({
               id: job.id,
-              name: job.crew.name,
               color: job.crew.color,
               x: cx,
               y: cy,
@@ -359,23 +629,33 @@ export default function CursorCrewBuilder() {
           continue;
         }
 
-        // Phase 3: Finalized element — box fades out snappily, cursor releases smoothly
+        // Phase 3: Box fades out, cursor glides away in randomized direction
         restoreElement(job);
         const postElapsed = buildElapsed - job.buildMs;
         const boxOpacity = Math.max(0, 1 - postElapsed / job.fadeMs);
         const cursorOpacity =
           postElapsed < job.fadeMs
             ? 1
-            : Math.max(0, 1 - (postElapsed - job.fadeMs) / 340);
-        const drift = easeOutCubic(Math.min(1, postElapsed / (job.fadeMs + 340)));
+            : Math.max(0, 1 - (postElapsed - job.fadeMs) / job.exitMs);
+        const drift = easeOutCubic(
+          Math.min(1, postElapsed / (job.fadeMs + job.exitMs))
+        );
+
+        const releaseAnchor =
+          job.mode === "drag"
+            ? corners.end
+            : { x: rect.right + 6, y: rect.bottom - 8 };
+        const ex = releaseAnchor.x + job.exitDir.x * drift;
+        const ey = releaseAnchor.y + job.exitDir.y * drift;
+        lastCrewPosRef.current.set(job.crew.id, { x: ex, y: ey });
 
         if (boxOpacity > 0.01) {
           nextBoxes.push({
             id: job.id,
-            left: job.mode === "type" ? rect.left - 5 : rect.left,
-            top: job.mode === "type" ? rect.top - 3 : rect.top,
-            width: job.mode === "type" ? rect.width + 10 : rect.width,
-            height: job.mode === "type" ? rect.height + 6 : rect.height,
+            left: job.mode === "type" ? rect.left - 4 : rect.left,
+            top: job.mode === "type" ? rect.top - 2 : rect.top,
+            width: job.mode === "type" ? rect.width + 8 : rect.width,
+            height: job.mode === "type" ? rect.height + 4 : rect.height,
             labelW: Math.round(rect.width),
             labelH: Math.round(rect.height),
             opacity: boxOpacity,
@@ -386,39 +666,62 @@ export default function CursorCrewBuilder() {
         if (cursorOpacity > 0.01) {
           nextCursors.push({
             id: job.id,
-            name: job.crew.name,
             color: job.crew.color,
-            x: rect.right + 12 + drift * 26,
-            y: rect.bottom + 8 + drift * 18,
+            x: ex,
+            y: ey,
             shape: "arrow",
             opacity: cursorOpacity,
           });
         }
       }
 
-      if (!anyJobAlive) {
+      if (!anyJobAlive && !loaderActiveRef.current) {
         jobsRef.current = [];
-        // Ambient crew drift while visitor is on the hero viewport (top ~55% of first screen)
-        const nearHero = window.scrollY < window.innerHeight * 0.55 && window.innerWidth >= 768;
+        const nearHero =
+          window.scrollY < window.innerHeight * 0.55 && window.innerWidth >= 768;
         if (nearHero) {
-          if (ambientSinceRef.current === null) {
-            ambientSinceRef.current = now;
-          }
-          const t = (now - ambientSinceRef.current) * 0.001;
-          const fadeIn = Math.min(1, t / 0.55);
           const vw = window.innerWidth;
           const vh = window.innerHeight;
+          if (ambientSinceRef.current === null) {
+            ambientSinceRef.current = now;
+            const zones: WanderCursor["zone"][] = [
+              "topLeft",
+              "topRight",
+              "bottomRight",
+            ];
+            wandersRef.current = zones.map((zone, i) => {
+              const crew = CREW[i];
+              const startPt = randomZonePoint(zone, vw, vh);
+              const seg = makeWanderSegment(startPt, zone, vw, vh, now);
+              return { id: `ambient-${crew.id}`, crew, zone, ...seg };
+            });
+          }
+
+          const fadeIn = Math.min(1, (now - ambientSinceRef.current) / 700);
           const scrollFade = Math.max(0, 1 - window.scrollY / (vh * 0.48));
 
-          for (const d of AMBIENT_DRIFTERS) {
+          for (const w of wandersRef.current) {
+            const segElapsed = now - w.segStart;
+            if (segElapsed >= w.moveMs + w.pauseMs) {
+              const nextSeg = makeWanderSegment(w.to, w.zone, vw, vh, now);
+              w.from = nextSeg.from;
+              w.to = nextSeg.to;
+              w.cp1 = nextSeg.cp1;
+              w.cp2 = nextSeg.cp2;
+              w.segStart = nextSeg.segStart;
+              w.moveMs = nextSeg.moveMs;
+              w.pauseMs = nextSeg.pauseMs;
+            }
+            const t = easeInOutCubic(Math.min(1, (now - w.segStart) / w.moveMs));
+            const pos = cubicBezier(w.from, w.cp1, w.cp2, w.to, t);
+            lastCrewPosRef.current.set(w.crew.id, pos);
             nextCursors.push({
-              id: `ambient-${d.crew.id}`,
-              name: d.crew.name,
-              color: d.crew.color,
-              x: vw * d.anchorXRatio + Math.sin(t * d.speedX + d.phase) * d.radiusX,
-              y: vh * d.anchorYRatio + Math.cos(t * d.speedY + d.phase) * d.radiusY,
+              id: w.id,
+              color: w.crew.color,
+              x: pos.x,
+              y: pos.y,
               shape: "arrow",
-              opacity: fadeIn * scrollFade * 0.92,
+              opacity: fadeIn * scrollFade * 0.9,
             });
           }
         }
@@ -435,80 +738,113 @@ export default function CursorCrewBuilder() {
     rafRef.current = requestAnimationFrame(tick);
   }, []);
 
-  const triggerGroup = useCallback(
-    (groupName: string) => {
-      if (builtGroupsRef.current.has(groupName)) return;
-
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (reduced) {
-        builtGroupsRef.current.add(groupName);
-        return;
-      }
-
-      const elements = Array.from(
-        document.querySelectorAll<HTMLElement>(
-          `[data-build-group="${groupName}"][data-build-piece]`
-        )
-      ).filter((el) => {
+  const launchElements = useCallback(
+    (elements: HTMLElement[], baseGapMs: number, paceScale = 1, fromCenter = false) => {
+      const valid = elements.filter((el) => {
+        if (builtElsRef.current.has(el)) return false;
         const r = el.getBoundingClientRect();
         return r.width > 4 && r.height > 4;
       });
+      if (valid.length === 0) return;
 
-      if (elements.length === 0) return;
-      builtGroupsRef.current.add(groupName);
+      const ordered = [...valid];
+      if (ordered.length > 2) {
+        for (let i = ordered.length - 1; i > 0; i--) {
+          if (Math.random() < 0.55) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+          }
+        }
+      }
 
       const now = performance.now();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const dragCorners: readonly DragCorner[] = ["tl", "tr", "bl", "br"];
 
-      const newJobs: PieceJob[] = elements.map((el, idx) => {
-        const id = el.dataset.buildPiece || `${groupName}-${idx}`;
-        const mode: "drag" | "type" =
-          el.dataset.buildMode === "type" ? "type" : "drag";
-        const crew = CREW[idx % CREW.length];
+      let cumulativeDelay = 0;
+
+      const newJobs: PieceJob[] = ordered.map((el, idx) => {
+        builtElsRef.current.add(el);
+        primedElsRef.current.delete(el);
+
+        const crewIdx =
+          crewCounterRef.current + Math.floor(rand(1, CREW.length));
+        crewCounterRef.current = crewIdx;
+        const crew = CREW[crewIdx % CREW.length];
+        const id = el.dataset.buildPiece || `piece-${crewIdx}`;
+        const rawMode = el.dataset.buildMode === "type" ? "type" : "drag";
         const rect = el.getBoundingClientRect();
 
-        const fromLeft = idx % 2 === 0;
-        const startX = fromLeft ? -40 : vw + 40;
-        const startY = Math.max(
-          28,
-          Math.min(vh - 28, rect.top + ((idx % 3) - 1) * 96)
-        );
+        let start: Point;
+        if (fromCenter) {
+          const ang = (idx / Math.max(1, ordered.length)) * Math.PI * 2;
+          start = {
+            x: vw * 0.5 + Math.cos(ang) * 60,
+            y: vh * 0.5 + Math.sin(ang) * 60,
+          };
+        } else {
+          const prevPos = lastCrewPosRef.current.get(crew.id);
+          const usePrev = prevPos && Math.random() < 0.45;
+          start = usePrev ? prevPos : randomEntryPoint(rect, vw, vh);
+        }
 
-        const textNodes = mode === "type" ? collectTextNodes(el) : [];
+        const textNodes = rawMode === "type" ? collectTextNodes(el) : [];
         const totalChars = textNodes.reduce(
           (acc, n) => acc + n.fullText.length,
           0
         );
+        const mode: "drag" | "type" =
+          rawMode === "type" && totalChars > 0 ? "type" : "drag";
+        const dragCorner: DragCorner =
+          mode === "drag" ? pick(dragCorners) : "tl";
 
         if (mode === "drag") {
           el.style.clipPath = "inset(0 100% 100% 0)";
           el.style.opacity = "0";
-        } else if (totalChars > 0) {
+        } else {
           el.style.minHeight = `${Math.ceil(rect.height)}px`;
           el.style.minWidth = `${Math.ceil(rect.width)}px`;
           setTypedCharCount(textNodes, 0);
           el.style.opacity = "1";
         }
 
+        const charTimings = mode === "type" ? buildHumanCharTimings(textNodes) : [];
+
+        if (idx > 0) {
+          cumulativeDelay += rand(baseGapMs * 0.55, baseGapMs * 1.65);
+        }
+
+        const baseBuildMs =
+          mode === "type"
+            ? Math.min(1550, Math.max(760, totalChars * rand(19, 26)))
+            : rand(760, 1180);
+
+        const exitAngle = rand(0, Math.PI * 2);
+        const exitDist = rand(28, 72);
+
         return {
-          id: `${groupName}-${id}-${Math.round(now)}`,
+          id: `${id}-${crewIdx}-${Math.round(now)}`,
           el,
-          mode: mode === "type" && totalChars > 0 ? "type" : "drag",
+          mode,
+          dragCorner,
           crew,
-          startX,
-          startY,
-          delayMs: idx * 175,
-          approachMs: 440 + (idx % 3) * 55,
-          buildMs:
-            mode === "type"
-              ? Math.min(1050, Math.max(620, totalChars * 18))
-              : 620 + (idx % 2) * 90,
-          fadeMs: 280,
+          start,
+          cp1Bias: { x: rand(-110, 110), y: rand(-90, 90) },
+          cp2Bias: { x: rand(-95, 95), y: rand(-80, 80) },
+          exitDir: {
+            x: Math.cos(exitAngle) * exitDist,
+            y: Math.sin(exitAngle) * exitDist,
+          },
+          delayMs: Math.min(cumulativeDelay, 980),
+          approachMs: Math.round(rand(560, 940) * paceScale),
+          settleMs: Math.round(rand(55, 140)),
+          buildMs: Math.round(baseBuildMs * paceScale),
+          fadeMs: Math.round(rand(260, 380)),
+          exitMs: Math.round(rand(360, 560)),
           textNodes,
           totalChars,
+          charTimings,
           startedAt: now,
           done: false,
         };
@@ -524,211 +860,321 @@ export default function CursorCrewBuilder() {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (reduced) return;
+    if (reduced) {
+      loaderActiveRef.current = false;
+      const doneTimer = window.setTimeout(() => setLoaderPhase("done"), 0);
+      return () => window.clearTimeout(doneTimer);
+    }
 
     let cancelled = false;
-    let initTimer: number | undefined;
+    const timers: number[] = [];
 
-    const kickHero = () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (cancelled) return;
+        const incoming: HTMLElement[] = [];
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) {
+            observer.unobserve(el);
+            incoming.push(el);
+          } else if (entry.boundingClientRect.bottom < 0) {
+            observer.unobserve(el);
+            builtElsRef.current.add(el);
+            primedElsRef.current.delete(el);
+            clearElementInline(el);
+          }
+        }
+        if (incoming.length > 0) {
+          launchElements(incoming, 140, 0.96, false);
+        }
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -24px 0px" }
+    );
+
+    const primeAndObserveScrollPieces = () => {
+      const pieces = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-build-piece]")
+      );
+      for (const el of pieces) {
+        if (el.dataset.buildGroup === "hero") continue;
+        if (builtElsRef.current.has(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top > window.innerHeight * 0.9 && r.width > 4 && r.height > 4) {
+          el.style.opacity = "0";
+          primedElsRef.current.add(el);
+        }
+        observer.observe(el);
+      }
+    };
+
+    const mutationObserver = new MutationObserver(() => {
       if (cancelled) return;
-      initTimer = window.setTimeout(() => {
-        if (!cancelled) triggerGroup("hero");
-      }, 180);
+      const pieces = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-build-piece]")
+      );
+      const unbuiltVisible: HTMLElement[] = [];
+      for (const el of pieces) {
+        if (el.dataset.buildGroup === "hero" || builtElsRef.current.has(el)) {
+          continue;
+        }
+        const r = el.getBoundingClientRect();
+        if (
+          r.width > 4 &&
+          r.height > 4 &&
+          r.top < window.innerHeight &&
+          r.bottom > 0
+        ) {
+          unbuiltVisible.push(el);
+        } else {
+          observer.observe(el);
+        }
+      }
+      if (unbuiltVisible.length > 0) {
+        launchElements(unbuiltVisible, 120, 0.92, false);
+      }
+    });
+
+    const startLoaderSequence = () => {
+      if (cancelled) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const count = 14;
+
+      loaderCursorsRef.current = Array.from({ length: count }, (_, i) => {
+        const fromLeft = i % 2 === 0;
+        const angle = (i / count) * Math.PI * 2;
+        return {
+          id: `loader-c-${i}`,
+          color: CREW[i % CREW.length].color,
+          startX: fromLeft ? -rand(30, 140) : vw + rand(30, 140),
+          startY: rand(vh * 0.14, vh * 0.86),
+          angle,
+          radius: rand(56, 78),
+          burstX: vw * 0.5 + Math.cos(angle) * (vw * 0.62),
+          burstY: vh * 0.5 + Math.sin(angle) * (vh * 0.58),
+        };
+      });
+
+      const heroPieces = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[data-build-group="hero"][data-build-piece]'
+        )
+      );
+      for (const el of heroPieces) {
+        el.style.opacity = "0";
+        primedElsRef.current.add(el);
+      }
+      primeAndObserveScrollPieces();
+
+      loaderStartRef.current = performance.now();
+      loaderActiveRef.current = true;
+      setLoaderPhase("scanning");
+      startLoop();
+
+      timers.push(
+        window.setTimeout(() => {
+          if (!cancelled) setLoaderPhase("converging");
+        }, 560)
+      );
+
+      timers.push(
+        window.setTimeout(() => {
+          if (cancelled) return;
+          setLoaderPhase("burst");
+          launchElements(heroPieces, 210, 1.05, true);
+          mutationObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+          });
+        }, 1480)
+      );
     };
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(kickHero).catch(kickHero);
+      document.fonts.ready.then(startLoaderSequence).catch(startLoaderSequence);
     } else {
-      kickHero();
-    }
-
-    const scrollGroups = ["work", "experience", "footer"];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const grp = (entry.target as HTMLElement).dataset.buildTrigger;
-            if (grp) {
-              triggerGroup(grp);
-              observer.unobserve(entry.target);
-            }
-          }
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-
-    const targets: HTMLElement[] = [];
-    for (const grp of scrollGroups) {
-      const anchor = document.querySelector<HTMLElement>(
-        `[data-build-group="${grp}"]`
-      );
-      if (anchor) {
-        anchor.dataset.buildTrigger = grp;
-        observer.observe(anchor);
-        targets.push(anchor);
-      }
+      startLoaderSequence();
     }
 
     const handleReplay = () => {
+      for (const t of timers) window.clearTimeout(t);
+      timers.length = 0;
       restoreAll();
-      builtGroupsRef.current.clear();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      window.setTimeout(() => {
-        triggerGroup("hero");
-        for (const t of targets) {
-          observer.observe(t);
-        }
-      }, 420);
+      observer.disconnect();
+      mutationObserver.disconnect();
+      builtElsRef.current = new WeakSet<HTMLElement>();
+      lastCrewPosRef.current.clear();
+      crewCounterRef.current = 0;
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      timers.push(window.setTimeout(startLoaderSequence, 80));
     };
 
     window.addEventListener("replay-cursor-build", handleReplay);
 
     return () => {
       cancelled = true;
-      if (initTimer !== undefined) window.clearTimeout(initTimer);
+      for (const t of timers) window.clearTimeout(t);
       observer.disconnect();
+      mutationObserver.disconnect();
       window.removeEventListener("replay-cursor-build", handleReplay);
-      builtGroupsRef.current.clear();
+      loaderActiveRef.current = false;
+      builtElsRef.current = new WeakSet<HTMLElement>();
       restoreAll();
     };
-  }, [triggerGroup, restoreAll]);
-
-  if (cursors.length === 0 && boxes.length === 0) return null;
+  }, [launchElements, restoreAll, startLoop]);
 
   return (
-    <div className={styles.overlay} aria-hidden="true">
-      {/* Figma-style Selection Frames, Dotted Alignment Guides & Pixel Dimension Badges */}
-      {boxes.map((box) => (
-        <div key={box.id} style={{ opacity: box.opacity }}>
-          {box.showGuides && (
-            <>
-              <span
-                className={styles.guideV}
-                style={{ left: `${box.left}px` }}
-              />
-              <span
-                className={styles.guideV}
-                style={{ left: `${box.left + box.width}px` }}
-              />
-              <span className={styles.guideH} style={{ top: `${box.top}px` }} />
-              <span
-                className={styles.guideH}
-                style={{ top: `${box.top + box.height}px` }}
-              />
-            </>
-          )}
-
-          <div
-            className={styles.selectionBox}
-            style={{
-              transform: `translate3d(${box.left}px, ${box.top}px, 0)`,
-              width: `${box.width}px`,
-              height: `${box.height}px`,
-            }}
-          >
-            <span className={`${styles.handle} ${styles.hTL}`} />
-            <span className={`${styles.handle} ${styles.hTR}`} />
-            <span className={`${styles.handle} ${styles.hBL}`} />
-            <span className={`${styles.handle} ${styles.hBR}`} />
-
-            <span className={`num ${styles.dimBadge}`}>
-              {box.labelW} × {box.labelH}
-            </span>
-          </div>
-
-          {typeof box.caretX === "number" &&
-            typeof box.caretY === "number" &&
-            typeof box.caretH === "number" && (
-              <span
-                className={styles.caret}
-                style={{
-                  transform: `translate3d(${box.caretX}px, ${box.caretY}px, 0)`,
-                  height: `${box.caretH}px`,
-                }}
-              />
-            )}
-        </div>
-      ))}
-
-      {/* Multiplayer Animated Vector Cursors + Colored Name Tags */}
-      {cursors.map((c) => (
+    <>
+      {/* Full-viewport Loading Page (SL badge + orbiting cursor ring, zero HUD bar) */}
+      {loaderPhase !== "done" && (
         <div
-          key={c.id}
-          className={styles.cursorWrap}
-          style={{
-            transform: `translate3d(${c.x}px, ${c.y}px, 0)`,
-            opacity: c.opacity,
-          }}
+          className={`${styles.loaderScreen} ${
+            loaderPhase === "burst" ? styles.loaderBursting : ""
+          }`}
+          aria-hidden="true"
         >
-          {c.shape === "crosshair" ? (
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              className={styles.crosshairIcon}
-            >
-              <path
-                d="M10 2V18M2 10H18"
-                stroke="#ffffff"
-                strokeWidth="3.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M10 2V18M2 10H18"
-                stroke={c.color}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          ) : c.shape === "ibeam" ? (
-            <svg
-              width="16"
-              height="22"
-              viewBox="0 0 16 22"
-              fill="none"
-              className={styles.ibeamIcon}
-            >
-              <path
-                d="M4 3H12M4 19H12M8 3V19"
-                stroke="#ffffff"
-                strokeWidth="3.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M4 3H12M4 19H12M8 3V19"
-                stroke={c.color}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          ) : (
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 22 22"
-              fill="none"
-              className={styles.arrowIcon}
-            >
-              <path
-                d="M3.5 2.5L17.8 9.8L11.1 11.8L8.4 18.4L3.5 2.5Z"
-                fill={c.color}
-                stroke="#ffffff"
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
-
-          <span
-            className={styles.nameTag}
-            style={{ backgroundColor: c.color }}
+          <div
+            className={`${styles.loaderBadge} ${
+              loaderPhase === "converging" ? styles.loaderBadgePulse : ""
+            } ${loaderPhase === "burst" ? styles.loaderBadgeExit : ""}`}
           >
-            {c.name}
-          </span>
+            <span className={`disp ${styles.loaderMonogram}`}>SL</span>
+          </div>
         </div>
-      ))}
-    </div>
+      )}
+
+      {(cursors.length > 0 || boxes.length > 0) && (
+        <div className={styles.overlay} aria-hidden="true">
+          {/* Clean Soft-Blue Figma Selection Frames, Dashed Alignment Guides & Dimension Pills */}
+          {boxes.map((box) => (
+            <div key={box.id} style={{ opacity: box.opacity }}>
+              {box.showGuides && (
+                <>
+                  <span
+                    className={styles.guideV}
+                    style={{ left: `${box.left}px` }}
+                  />
+                  <span
+                    className={styles.guideV}
+                    style={{ left: `${box.left + box.width}px` }}
+                  />
+                  <span
+                    className={styles.guideH}
+                    style={{ top: `${box.top}px` }}
+                  />
+                  <span
+                    className={styles.guideH}
+                    style={{ top: `${box.top + box.height}px` }}
+                  />
+                </>
+              )}
+
+              <div
+                className={styles.selectionBox}
+                style={{
+                  transform: `translate3d(${box.left}px, ${box.top}px, 0)`,
+                  width: `${box.width}px`,
+                  height: `${box.height}px`,
+                }}
+              >
+                <span className={`${styles.handle} ${styles.hTL}`} />
+                <span className={`${styles.handle} ${styles.hTR}`} />
+                <span className={`${styles.handle} ${styles.hBL}`} />
+                <span className={`${styles.handle} ${styles.hBR}`} />
+
+                <span className={`num ${styles.dimBadge}`}>
+                  {box.labelW} × {box.labelH}
+                </span>
+              </div>
+
+              {typeof box.caretX === "number" &&
+                typeof box.caretY === "number" &&
+                typeof box.caretH === "number" && (
+                  <span
+                    className={styles.caret}
+                    style={{
+                      transform: `translate3d(${box.caretX}px, ${box.caretY}px, 0)`,
+                      height: `${box.caretH}px`,
+                    }}
+                  />
+                )}
+            </div>
+          ))}
+
+          {/* Clean Nameless Multiplayer Vector Cursors */}
+          {cursors.map((c) => (
+            <div
+              key={c.id}
+              className={styles.cursorWrap}
+              style={{
+                transform: `translate3d(${c.x}px, ${c.y}px, 0)`,
+                opacity: c.opacity,
+              }}
+            >
+              {c.shape === "crosshair" ? (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className={styles.crosshairIcon}
+                >
+                  <path
+                    d="M10 2V18M2 10H18"
+                    stroke="#ffffff"
+                    strokeWidth="3.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M10 2V18M2 10H18"
+                    stroke={c.color}
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ) : c.shape === "ibeam" ? (
+                <svg
+                  width="16"
+                  height="22"
+                  viewBox="0 0 16 22"
+                  fill="none"
+                  className={styles.ibeamIcon}
+                >
+                  <path
+                    d="M4 3H12M4 19H12M8 3V19"
+                    stroke="#ffffff"
+                    strokeWidth="3.6"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M4 3H12M4 19H12M8 3V19"
+                    stroke={c.color}
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 22 22"
+                  fill="none"
+                  className={styles.arrowIcon}
+                >
+                  <path
+                    d="M3.5 2.5L17.8 9.8L11.1 11.8L8.4 18.4L3.5 2.5Z"
+                    fill={c.color}
+                    stroke="#ffffff"
+                    strokeWidth="1.9"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

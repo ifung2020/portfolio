@@ -1,3 +1,53 @@
+/* Loading Screen Overlay (crisp white canvas matching our site's palette) */
+.loaderScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  background-color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 420ms var(--ease-out);
+}
+
+.loaderBursting {
+  opacity: 0;
+}
+
+.loaderBadge {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background-color: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sticker);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 360ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+
+.loaderBadgePulse {
+  transform: scale(1.06);
+}
+
+.loaderBadgeExit {
+  transform: scale(0.76);
+  opacity: 0;
+}
+
+.loaderMonogram {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+/* Figma Selection Frames, Dashed Guides & Clean Vector Cursors */
 .overlay {
   position: fixed;
   inset: 0;
@@ -7,7 +57,6 @@
   user-select: none;
 }
 
-/* Faint dotted viewport alignment guides */
 .guideV {
   position: fixed;
   top: 0;
@@ -24,7 +73,6 @@
   border-top: 1px dashed rgba(91, 132, 255, 0.34);
 }
 
-/* Figma-style active selection bounding frame */
 .selectionBox {
   position: fixed;
   top: 0;
@@ -79,7 +127,6 @@
   box-shadow: 0 4px 10px -2px rgba(91, 132, 255, 0.4);
 }
 
-/* Live text-insertion typing caret */
 .caret {
   position: fixed;
   top: 0;
@@ -90,7 +137,6 @@
   will-change: transform, height;
 }
 
-/* Vector cursor + colored crew pill */
 .cursorWrap {
   position: fixed;
   top: 0;
@@ -109,20 +155,4 @@
 
 .ibeamIcon {
   transform: translate(-8px, -11px);
-}
-
-.nameTag {
-  position: absolute;
-  left: 14px;
-  top: 15px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.25;
-  white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(20, 20, 20, 0.18);
 }

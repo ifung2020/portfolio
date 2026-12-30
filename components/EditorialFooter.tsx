@@ -51,13 +51,23 @@ export default function EditorialFooter({
                   XR, and operations roles.
                 </span>
               </h2>
-              <p className={styles.subcopy}>
+              <p
+                className={styles.subcopy}
+                data-build-piece="footer-subcopy"
+                data-build-group="footer"
+                data-build-mode="type"
+              >
                 Based in Hong Kong. Happy to walk through any WebAR, Unity VR,
                 or automation pipeline live.
               </p>
             </div>
 
-            <div className={styles.topBtns}>
+            <div
+              className={styles.topBtns}
+              data-build-piece="footer-topbtns"
+              data-build-group="footer"
+              data-build-mode="drag"
+            >
               <button
                 type="button"
                 onClick={() =>
@@ -139,11 +149,22 @@ export default function EditorialFooter({
           </div>
 
           <div className={styles.colophon}>
-            <span className={styles.colLeft}>
+            <span
+              className={styles.colLeft}
+              data-build-piece="footer-col-left"
+              data-build-group="footer"
+              data-build-mode="type"
+            >
               {PROFILE.name} — {PROFILE.location}
             </span>
 
-            <nav className={styles.colCases} aria-label="Case study index">
+            <nav
+              className={styles.colCases}
+              aria-label="Case study index"
+              data-build-piece="footer-col-cases"
+              data-build-group="footer"
+              data-build-mode="drag"
+            >
               {PROJECTS.slice(0, 4).map((project) => (
                 <Link
                   key={project.id}
@@ -155,7 +176,14 @@ export default function EditorialFooter({
               ))}
             </nav>
 
-            <span className={`num ${styles.colRight}`}>2026</span>
+            <span
+              className={`num ${styles.colRight}`}
+              data-build-piece="footer-col-year"
+              data-build-group="footer"
+              data-build-mode="type"
+            >
+              2026
+            </span>
           </div>
         </div>
       </footer>

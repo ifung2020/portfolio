@@ -70,14 +70,15 @@ export default function WorkShowcase() {
   }, []);
 
   const images = activeProject.images;
-  const safeScene = images.length > 0 ? sceneIdx % images.length : 0;
+  const imageCount = images.length;
+  const safeScene = imageCount > 0 ? sceneIdx % imageCount : 0;
 
   const stepLightbox = useCallback(
     (dir: 1 | -1) => {
-      if (images.length <= 1) return;
-      setLightboxIdx((prev) => (prev + dir + images.length) % images.length);
+      if (imageCount <= 1) return;
+      setLightboxIdx((prev) => (prev + dir + imageCount) % imageCount);
     },
-    [images.length]
+    [imageCount]
   );
 
   useEffect(() => {
@@ -129,19 +130,21 @@ export default function WorkShowcase() {
         {/* Asymmetric 12-Col Editorial Index + Sticky Preview */}
         <div className={styles.splitGrid}>
           <ul className={styles.projectList} aria-label="Projects">
-            {visibleProjects.map((project, idx) => {
+            {visibleProjects.map((project) => {
               const isActive = project.id === activeProject.id;
               return (
                 <li
                   key={project.id}
                   className={`${styles.row} ${isActive ? styles.rowActive : ""}`}
                   onMouseEnter={() => handleSelectProject(project.id)}
-                  data-build-piece={idx < 2 ? `work-row-${idx}` : undefined}
-                  data-build-group={idx < 2 ? "work" : undefined}
-                  data-build-mode={idx < 2 ? "drag" : undefined}
                 >
                   <div className={styles.rowHeader}>
-                    <h3 className={styles.rowTitle}>
+                    <h3
+                      className={styles.rowTitle}
+                      data-build-piece={`work-title-${project.id}`}
+                      data-build-group="work"
+                      data-build-mode="type"
+                    >
                       <Link
                         href={`/projects/${project.id}`}
                         className={styles.rowTitleLink}
@@ -150,14 +153,31 @@ export default function WorkShowcase() {
                         {project.title}
                       </Link>
                     </h3>
-                    <span className={`num ${styles.rowMeta}`}>
+                    <span
+                      className={`num ${styles.rowMeta}`}
+                      data-build-piece={`work-meta-${project.id}`}
+                      data-build-group="work"
+                      data-build-mode="type"
+                    >
                       {project.client} · {project.year}
                     </span>
                   </div>
 
-                  <p className={styles.rowTagline}>{project.tagline}</p>
+                  <p
+                    className={styles.rowTagline}
+                    data-build-piece={`work-tagline-${project.id}`}
+                    data-build-group="work"
+                    data-build-mode="type"
+                  >
+                    {project.tagline}
+                  </p>
 
-                  <div className={styles.rowActions}>
+                  <div
+                    className={styles.rowActions}
+                    data-build-piece={`work-actions-${project.id}`}
+                    data-build-group="work"
+                    data-build-mode="drag"
+                  >
                     <Link
                       href={`/projects/${project.id}`}
                       className={`arrow-link ${styles.caseLink}`}
@@ -254,7 +274,12 @@ export default function WorkShowcase() {
               </div>
 
               {/* Preview Controls & Specs */}
-              <div className={styles.previewMeta}>
+              <div
+                className={styles.previewMeta}
+                data-build-piece="work-preview-meta"
+                data-build-group="work"
+                data-build-mode="drag"
+              >
                 <div className={styles.previewMetaTop}>
                   <span className={styles.previewDiscipline}>
                     {activeProject.categoryLabel}

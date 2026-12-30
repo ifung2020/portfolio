@@ -184,8 +184,7 @@
 .actionPill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 6px 0 14px;
+  padding: 0 5px;
   transform: rotate(2deg);
   transition:
     transform 220ms var(--spring),

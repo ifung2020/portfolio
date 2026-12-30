@@ -69,8 +69,11 @@ export const PROFILE = {
   cvPath: "/Steven_Lai_CV.pdf",
   portrait: "/profile.png",
   location: "Hong Kong",
-  headlineLines: ["Systems that hold", "under live crowds."] as const,
-  lead: "Steven Lai builds zero-install WebAR event installations, commercial Unity VR attractions, and retail operations automation in Hong Kong.",
+  headlineLines: [
+    "Hey, I’m Steven —",
+    "I pretty much build everything.",
+  ] as const,
+  lead: "Full-stack software development, WebAR & VR experiences, and workflow automation.",
   quote:
     "Good software shouldn’t need a quiet room to work — it has to hold up during morning warehouse rushes, peak-hour VR floors, and crowded outdoor events.",
 };

@@ -138,23 +138,13 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
           </Menu.Root>
         </nav>
 
-        {/* Right tilted action pill with tactile cobalt Copy button */}
+        {/* Right tilted action pill with tactile Copy button only */}
         <div
           className={styles.actionPill}
           data-build-piece="nav-actions"
           data-build-group="hero"
           data-build-mode="drag"
         >
-          <a
-            href={PROFILE.cvPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.resumeLink}
-          >
-            <span>Resume</span>
-            <ExternalArrow size={12} />
-          </a>
-
           <button
             type="button"
             onClick={handleCopy}

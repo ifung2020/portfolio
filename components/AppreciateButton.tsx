@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { useToast } from "./ToastProvider";
 import styles from "./AppreciateButton.module.css";
@@ -10,26 +10,36 @@ interface AppreciateButtonProps {
   projectTitle: string;
 }
 
+const LIKE_EVENT = "steven-portfolio-like-change";
+
+function subscribeLike(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(LIKE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(LIKE_EVENT, callback);
+  };
+}
+
 export default function AppreciateButton({
   projectId,
   projectTitle,
 }: AppreciateButtonProps) {
   const storageKey = `steven-portfolio-like:${projectId}`;
-  const [liked, setLiked] = useState(false);
-  const [burstKey, setBurstKey] = useState(0);
-  const { showToast } = useToast();
-
-  useEffect(() => {
+  const getSnapshot = useCallback(() => {
     try {
-      setLiked(window.localStorage.getItem(storageKey) === "1");
+      return window.localStorage.getItem(storageKey) === "1";
     } catch {
-      setLiked(false);
+      return false;
     }
   }, [storageKey]);
 
+  const liked = useSyncExternalStore(subscribeLike, getSnapshot, () => false);
+  const [burstKey, setBurstKey] = useState(0);
+  const { showToast } = useToast();
+
   const toggleLike = () => {
     const next = !liked;
-    setLiked(next);
     if (next) {
       setBurstKey((k) => k + 1);
       showToast(`Appreciated ${projectTitle}`);
@@ -40,6 +50,7 @@ export default function AppreciateButton({
       } else {
         window.localStorage.removeItem(storageKey);
       }
+      window.dispatchEvent(new Event(LIKE_EVENT));
     } catch {
       // ignore storage failure
     }

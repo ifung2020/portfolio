@@ -59,13 +59,13 @@ export default function ExperienceLedger() {
             “{PROFILE.quote}”
           </blockquote>
 
-          <div
-            className={styles.bioCard}
-            data-build-piece="exp-bio"
-            data-build-group="experience"
-            data-build-mode="drag"
-          >
-            <div className={styles.portraitWrap}>
+          <div className={styles.bioCard}>
+            <div
+              className={styles.portraitWrap}
+              data-build-piece="exp-portrait"
+              data-build-group="experience"
+              data-build-mode="drag"
+            >
               <Image
                 src={PROFILE.portrait}
                 alt="Steven Lai"
@@ -77,9 +77,28 @@ export default function ExperienceLedger() {
             </div>
 
             <div className={styles.eduInfo}>
-              <p className={styles.eduSchool}>{EDUCATION.school}</p>
-              <p className={styles.eduDegree}>{EDUCATION.degree}</p>
-              <p className={`num ${styles.eduMeta}`}>
+              <p
+                className={styles.eduSchool}
+                data-build-piece="exp-edu-school"
+                data-build-group="experience"
+                data-build-mode="type"
+              >
+                {EDUCATION.school}
+              </p>
+              <p
+                className={styles.eduDegree}
+                data-build-piece="exp-edu-degree"
+                data-build-group="experience"
+                data-build-mode="type"
+              >
+                {EDUCATION.degree}
+              </p>
+              <p
+                className={`num ${styles.eduMeta}`}
+                data-build-piece="exp-edu-meta"
+                data-build-group="experience"
+                data-build-mode="type"
+              >
                 {EDUCATION.graduation} · {EDUCATION.languages}
               </p>
             </div>
@@ -92,23 +111,39 @@ export default function ExperienceLedger() {
             defaultValue={[EXPERIENCES[0].id]}
             className={styles.accordionList}
           >
-            {EXPERIENCES.map((exp, idx) => (
+            {EXPERIENCES.map((exp) => (
               <Accordion.Item
                 key={exp.id}
                 value={exp.id}
                 className={styles.expItem}
-                data-build-piece={idx === 0 ? "exp-acc-0" : undefined}
-                data-build-group={idx === 0 ? "experience" : undefined}
-                data-build-mode={idx === 0 ? "drag" : undefined}
               >
                 <Accordion.Header className={styles.expHeaderWrap}>
                   <Accordion.Trigger className={styles.expTrigger}>
                     <span className={styles.expMain}>
-                      <span className={styles.expCompany}>{exp.company}</span>
-                      <span className={styles.expRole}>{exp.role}</span>
+                      <span
+                        className={styles.expCompany}
+                        data-build-piece={`exp-company-${exp.id}`}
+                        data-build-group="experience"
+                        data-build-mode="type"
+                      >
+                        {exp.company}
+                      </span>
+                      <span
+                        className={styles.expRole}
+                        data-build-piece={`exp-role-${exp.id}`}
+                        data-build-group="experience"
+                        data-build-mode="type"
+                      >
+                        {exp.role}
+                      </span>
                     </span>
                     <span className={styles.expRight}>
-                      <span className={`num ${styles.expPeriod}`}>
+                      <span
+                        className={`num ${styles.expPeriod}`}
+                        data-build-piece={`exp-period-${exp.id}`}
+                        data-build-group="experience"
+                        data-build-mode="type"
+                      >
                         {exp.period}
                       </span>
                       <span className={styles.plusIcon} aria-hidden="true">
@@ -120,10 +155,23 @@ export default function ExperienceLedger() {
 
                 <Accordion.Panel className={styles.expPanel}>
                   <div className={styles.expBody}>
-                    <p className={styles.expSummary}>{exp.summary}</p>
+                    <p
+                      className={styles.expSummary}
+                      data-build-piece={`exp-summary-${exp.id}`}
+                      data-build-group="experience"
+                      data-build-mode="type"
+                    >
+                      {exp.summary}
+                    </p>
                     <ul className={styles.expBullets}>
-                      {exp.highlights.map((item) => (
-                        <li key={item} className={styles.expBullet}>
+                      {exp.highlights.map((item, bIdx) => (
+                        <li
+                          key={item}
+                          className={styles.expBullet}
+                          data-build-piece={`exp-bullet-${exp.id}-${bIdx}`}
+                          data-build-group="experience"
+                          data-build-mode="type"
+                        >
                           {item}
                         </li>
                       ))}
@@ -132,6 +180,9 @@ export default function ExperienceLedger() {
                       <Link
                         href={`/projects/${exp.relatedProjectId}`}
                         className={`arrow-link ${styles.expCaseLink}`}
+                        data-build-piece={`exp-link-${exp.id}`}
+                        data-build-group="experience"
+                        data-build-mode="drag"
                       >
                         <span>Inspect related case study</span>
                         <ExpandArrow size={15} />
@@ -146,10 +197,20 @@ export default function ExperienceLedger() {
           {/* Interactive Technical Capabilities with Base UI Self-Drawing Checkboxes */}
           <div className={styles.capBlock}>
             <div className={styles.capHeader}>
-              <h3 className={`disp ${styles.capHeading}`}>
+              <h3
+                className={`disp ${styles.capHeading}`}
+                data-build-piece="cap-heading"
+                data-build-group="experience"
+                data-build-mode="type"
+              >
                 Technical <span className="g">stack</span>
               </h3>
-              <p className={styles.capHint}>
+              <p
+                className={styles.capHint}
+                data-build-piece="cap-hint"
+                data-build-group="experience"
+                data-build-mode="type"
+              >
                 Toggle disciplines to inspect tools shipped in production.
               </p>
             </div>
@@ -158,6 +219,9 @@ export default function ExperienceLedger() {
               className={styles.checkRow}
               role="group"
               aria-label="Filter technical capabilities"
+              data-build-piece="cap-checks"
+              data-build-group="experience"
+              data-build-mode="drag"
             >
               {CAPABILITY_GROUPS.map((group) => {
                 const checked = checkedGroups.includes(group.id);
@@ -188,11 +252,30 @@ export default function ExperienceLedger() {
             <div className={styles.capGrid}>
               {activeTools.map((group) => (
                 <div key={group.id} className={styles.capEntry}>
-                  <p className={styles.capTitle}>{group.label}</p>
-                  <p className={`num ${styles.capTools}`}>
+                  <p
+                    className={styles.capTitle}
+                    data-build-piece={`cap-title-${group.id}`}
+                    data-build-group="experience"
+                    data-build-mode="type"
+                  >
+                    {group.label}
+                  </p>
+                  <p
+                    className={`num ${styles.capTools}`}
+                    data-build-piece={`cap-tools-${group.id}`}
+                    data-build-group="experience"
+                    data-build-mode="type"
+                  >
                     {group.tools.join(" · ")}
                   </p>
-                  <p className={styles.capProof}>{group.proof}</p>
+                  <p
+                    className={styles.capProof}
+                    data-build-piece={`cap-proof-${group.id}`}
+                    data-build-group="experience"
+                    data-build-mode="type"
+                  >
+                    {group.proof}
+                  </p>
                 </div>
               ))}
             </div>

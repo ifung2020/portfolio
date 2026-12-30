@@ -58,27 +58,29 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div
             style={{
-              fontSize: 78,
+              fontSize: 66,
               fontWeight: 800,
-              lineHeight: 0.98,
+              lineHeight: 1.02,
               letterSpacing: "-0.035em",
               display: "flex",
               flexDirection: "column",
             }}
           >
-            <span style={{ color: "#141414" }}>Systems that hold</span>
-            <span style={{ color: "#8c8c87" }}>under live crowds.</span>
+            <span style={{ color: "#141414" }}>Hey, I’m Steven —</span>
+            <span style={{ color: "#8c8c87" }}>
+              I pretty much build everything.
+            </span>
           </div>
           <div
             style={{
-              fontSize: 26,
+              fontSize: 25,
               lineHeight: 1.4,
               color: "#6b6b66",
-              maxWidth: 880,
+              maxWidth: 920,
             }}
           >
-            Zero-install WebAR installations, commercial Unity VR attractions,
-            and retail operations automation.
+            Full-stack software development, WebAR & VR experiences, and
+            workflow automation.
           </div>
         </div>
 
